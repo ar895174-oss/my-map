@@ -1,0 +1,126 @@
+[
+  {
+    "label": "Belagavi (1253 villages)",
+    "file": "data/kgis_village/villages_01_Belagavi.geojson"
+  },
+  {
+    "label": "Bagalkote (624 villages)",
+    "file": "data/kgis_village/villages_02_Bagalkote.geojson"
+  },
+  {
+    "label": "Vijayapura (655 villages)",
+    "file": "data/kgis_village/villages_03_Vijayapura.geojson"
+  },
+  {
+    "label": "Kalaburgi (984 villages)",
+    "file": "data/kgis_village/villages_04_Kalaburgi.geojson"
+  },
+  {
+    "label": "Bidar (677 villages)",
+    "file": "data/kgis_village/villages_05_Bidar.geojson"
+  },
+  {
+    "label": "Raichur (895 villages)",
+    "file": "data/kgis_village/villages_06_Raichur.geojson"
+  },
+  {
+    "label": "Koppal (634 villages)",
+    "file": "data/kgis_village/villages_07_Koppal.geojson"
+  },
+  {
+    "label": "Gadag (338 villages)",
+    "file": "data/kgis_village/villages_08_Gadag.geojson"
+  },
+  {
+    "label": "Dharwad (438 villages)",
+    "file": "data/kgis_village/villages_09_Dharwad.geojson"
+  },
+  {
+    "label": "Uttara Kannada (1384 villages)",
+    "file": "data/kgis_village/villages_10_Uttara_Kannada.geojson"
+  },
+  {
+    "label": "Haveri (700 villages)",
+    "file": "data/kgis_village/villages_11_Haveri.geojson"
+  },
+  {
+    "label": "Ballari (340 villages)",
+    "file": "data/kgis_village/villages_12_Ballari.geojson"
+  },
+  {
+    "label": "Chitradurga (1104 villages)",
+    "file": "data/kgis_village/villages_13_Chitradurga.geojson"
+  },
+  {
+    "label": "Davanagere (854 villages)",
+    "file": "data/kgis_village/villages_14_Davanagere.geojson"
+  },
+  {
+    "label": "Shivamogga (1701 villages)",
+    "file": "data/kgis_village/villages_15_Shivamogga.geojson"
+  },
+  {
+    "label": "Udupi (269 villages)",
+    "file": "data/kgis_village/villages_16_Udupi.geojson"
+  },
+  {
+    "label": "Chikkamagaluru (1210 villages)",
+    "file": "data/kgis_village/villages_17_Chikkamagaluru.geojson"
+  },
+  {
+    "label": "Tumakuru (2957 villages)",
+    "file": "data/kgis_village/villages_18_Tumakuru.geojson"
+  },
+  {
+    "label": "Kolara (1962 villages)",
+    "file": "data/kgis_village/villages_19_Kolara.geojson"
+  },
+  {
+    "label": "Bengaluru (Urban) (973 villages)",
+    "file": "data/kgis_village/villages_20_Bengaluru_Urban.geojson"
+  },
+  {
+    "label": "Bengaluru (Rural) (1231 villages)",
+    "file": "data/kgis_village/villages_21_Bengaluru_Rural.geojson"
+  },
+  {
+    "label": "Mandya (1562 villages)",
+    "file": "data/kgis_village/villages_22_Mandya.geojson"
+  },
+  {
+    "label": "Hassan (2764 villages)",
+    "file": "data/kgis_village/villages_23_Hassan.geojson"
+  },
+  {
+    "label": "Dakshina Kannada (438 villages)",
+    "file": "data/kgis_village/villages_24_Dakshina_Kannada.geojson"
+  },
+  {
+    "label": "Kodagu (535 villages)",
+    "file": "data/kgis_village/villages_25_Kodagu.geojson"
+  },
+  {
+    "label": "Mysuru (1521 villages)",
+    "file": "data/kgis_village/villages_26_Mysuru.geojson"
+  },
+  {
+    "label": "Chamarajanagara (521 villages)",
+    "file": "data/kgis_village/villages_27_Chamarajanagara.geojson"
+  },
+  {
+    "label": "Chikkaballapura (1648 villages)",
+    "file": "data/kgis_village/villages_28_Chikkaballapura.geojson"
+  },
+  {
+    "label": "Bengaluru South (1229 villages)",
+    "file": "data/kgis_village/villages_29_Bengaluru_South.geojson"
+  },
+  {
+    "label": "Yadgir (531 villages)",
+    "file": "data/kgis_village/villages_30_Yadgir.geojson"
+  },
+  {
+    "label": "Vijayanagara (420 villages)",
+    "file": "data/kgis_village/villages_31_Vijayanagara.geojson"
+  }
+]

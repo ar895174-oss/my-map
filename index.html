@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GeoJSON Explorer — Leaflet GIS Workspace</title>
+  <title>GeoJSON Explorer — KGIS & BBMP Leaflet GIS Workspace</title>
 
-  <!-- Inter Font -->
+  <!-- Inter & JetBrains Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -71,20 +71,6 @@
     .leaflet-popup-close-button:hover {
       color: #f8fafc !important;
     }
-    .leaflet-control-layers {
-      background: rgba(15, 23, 42, 0.92) !important;
-      backdrop-filter: blur(8px);
-      border: 1px solid #334155 !important;
-      border-radius: 0.75rem !important;
-      color: #e2e8f0 !important;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4) !important;
-    }
-    .leaflet-control-layers-expanded {
-      padding: 10px 14px !important;
-    }
-    .leaflet-control-layers-separator {
-      border-top-color: #334155 !important;
-    }
     .leaflet-bar {
       border: 1px solid #334155 !important;
       border-radius: 0.75rem !important;
@@ -129,8 +115,25 @@
     .measure-tooltip::before {
       border-top-color: #38bdf8;
     }
+    .area-tooltip {
+      background: #0f172a;
+      border: 1px solid #10b981;
+      color: #ecfdf5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
     .crosshair-cursor {
       cursor: crosshair !important;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
@@ -140,8 +143,8 @@
   <div class="relative flex flex-1 min-h-0 w-full overflow-hidden">
 
     <!-- Collapsible Left Sidebar -->
-    <aside id="sidebar" class="z-30 flex flex-col w-[340px] max-w-[90vw] bg-slate-900/95 backdrop-blur-md border-r border-slate-800 transition-all duration-300 ease-in-out shrink-0 absolute md:relative inset-y-0 left-0 shadow-2xl md:shadow-none">
-      
+    <aside id="sidebar" class="z-30 flex flex-col w-[360px] max-w-[92vw] bg-slate-900/95 backdrop-blur-md border-r border-slate-800 transition-all duration-300 ease-in-out shrink-0 absolute md:relative inset-y-0 left-0 shadow-2xl md:shadow-none">
+
       <!-- Sidebar Header -->
       <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800 bg-slate-900">
         <div class="flex items-center gap-2.5">
@@ -152,7 +155,7 @@
           </div>
           <div>
             <h1 class="text-sm font-semibold tracking-tight text-slate-100 leading-tight">GeoJSON Explorer</h1>
-            <p class="text-[11px] text-slate-400">Leaflet 1.9.4 GIS Workspace</p>
+            <p class="text-[11px] text-slate-400">OSM · KGIS &amp; BBMP GIS Dashboard</p>
           </div>
         </div>
         <button id="btn-collapse-sidebar" title="Collapse Sidebar" class="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition">
@@ -178,24 +181,25 @@
 
       <!-- TAB 1: LAYERS -->
       <div id="tab-layers" class="tab-panel flex-1 flex flex-col min-h-0 overflow-hidden">
-        <div class="p-3.5 border-b border-slate-800 space-y-2.5">
-          <label id="sidebar-dropzone" for="file-input" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-950/50 hover:bg-sky-500/5 cursor-pointer transition text-center">
-            <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <div class="p-3 border-b border-slate-800 space-y-2.5">
+          <label id="sidebar-dropzone" for="file-input" class="flex flex-col items-center justify-center gap-1 p-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-950/50 hover:bg-sky-500/5 cursor-pointer transition text-center">
+            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
-            <span class="text-xs font-medium text-slate-200">Drop GeoJSON / JSON files</span>
-            <span class="text-[11px] text-slate-400">or tap to browse files</span>
+            <span class="text-xs font-medium text-slate-200">Drop KGIS / BBMP GeoJSON files</span>
+            <span class="text-[10px] text-slate-400">Auto-maps Ward, District, Taluk, Hobli, Village, Cadastral</span>
             <input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" multiple class="hidden" />
           </label>
+          <input id="slot-file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" class="hidden" />
 
           <div class="grid grid-cols-2 gap-2">
-            <button id="btn-open-paste" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-1.5">
+            <button id="btn-open-paste" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
               Paste GeoJSON
             </button>
-            <button id="btn-load-sample" class="py-2 px-3 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-xs font-medium text-sky-300 transition flex items-center justify-center gap-1.5">
+            <button id="btn-load-sample" class="py-1.5 px-2.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-xs font-medium text-sky-300 transition flex items-center justify-center gap-1.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
@@ -204,15 +208,53 @@
           </div>
         </div>
 
-        <div id="layers-list" class="flex-1 overflow-y-auto p-3.5 space-y-3">
-          <div id="empty-layers-state" class="text-center py-10 px-4">
-            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
+        <div class="flex-1 overflow-y-auto p-3 space-y-3">
+          <!-- KGIS & BBMP Administrative Boundary Switcher Card -->
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Karnataka / BBMP Layers</h2>
+                <p class="text-[10px] text-slate-500">Zero API keys · loads local or <code class="text-slate-400">data/*.geojson</code></p>
+              </div>
+              <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer" title="Show only one administrative boundary layer at a time">
+                <input id="chk-solo-admin" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-sky-500 cursor-pointer" />
+                <span>Solo</span>
+              </label>
             </div>
-            <p class="text-xs font-medium text-slate-300">No layers loaded yet</p>
-            <p class="text-[11px] text-slate-500 mt-1">Upload a .geojson file, paste raw JSON, or tap "Load Sample" to explore Bengaluru data.</p>
+
+            <div id="admin-slots-list" class="grid grid-cols-2 gap-1.5"></div>
+
+            <!-- Sub-file Manifest Picker (for Ward-wise BBMP 000-198, BDA Layouts, or split Cadastral) -->
+            <div id="manifest-picker-wrap" class="hidden pt-2 border-t border-slate-800/80 space-y-1">
+              <div class="flex items-center justify-between">
+                <label id="manifest-picker-label" for="manifest-picker-select" class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Select Sub-Layer</label>
+                <span id="manifest-picker-count" class="text-[10px] font-mono text-slate-500">0 files</span>
+              </div>
+              <select id="manifest-picker-select" class="w-full bg-slate-900 border border-emerald-500/40 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+                <option value="">Choose file to load...</option>
+              </select>
+            </div>
+
+            <!-- Quick Boundary Jump Dropdown (populated from active admin layer) -->
+            <div id="admin-jump-wrap" class="hidden pt-2 border-t border-slate-800/80 space-y-1">
+              <label for="admin-jump-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quick Jump to Boundary</label>
+              <select id="admin-jump-select" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500">
+                <option value="">Select Ward / Taluk / Hobli / Village...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Loaded Layers List -->
+          <div id="layers-list" class="space-y-3">
+            <div id="empty-layers-state" class="text-center py-6 px-4">
+              <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+              </div>
+              <p class="text-xs font-medium text-slate-300">No layers loaded yet</p>
+              <p class="text-[11px] text-slate-500 mt-1">Tap any Karnataka/BBMP layer above, drop files from your KGIS/Geptis folders, or tap "Load Sample".</p>
+            </div>
           </div>
         </div>
       </div>
@@ -226,7 +268,7 @@
             </svg>
           </div>
           <p class="text-xs font-medium text-slate-300">No feature selected</p>
-          <p class="text-[11px] text-slate-500 mt-1">Tap any point, line, or polygon on the map—or select a row in the Attribute Table—to inspect its geometry and properties.</p>
+          <p class="text-[11px] text-slate-500 mt-1">Tap any ward, taluk, hobli, village, or parcel on the map—or select a row in the Attribute Table—to inspect its geometry and properties.</p>
         </div>
 
         <div id="inspector-content" class="hidden space-y-4 select-text">
@@ -274,39 +316,68 @@
               </svg>
             </span>
             <div>
-              <h3 class="text-xs font-semibold text-slate-100">Distance Measurement</h3>
-              <p class="text-[11px] text-slate-400">Tap map to drop vertices</p>
+              <h3 class="text-xs font-semibold text-slate-100">Spatial Measurement</h3>
+              <p class="text-[11px] text-slate-400">Measure geodesic distance or polygon area</p>
             </div>
+          </div>
+
+          <!-- Mode Switcher: Distance vs Area -->
+          <div class="grid grid-cols-2 p-1 gap-1 rounded-lg bg-slate-900 border border-slate-800">
+            <button id="btn-mode-distance" class="py-1.5 px-2 rounded-md text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
+              Distance
+            </button>
+            <button id="btn-mode-area" class="py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent transition">
+              Area (Polygon)
+            </button>
           </div>
 
           <div class="flex gap-2">
             <button id="btn-toggle-measure" class="flex-1 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
               Start Measuring
             </button>
-            <button id="btn-clear-measure" class="py-2 px-3 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-700 text-xs font-medium text-slate-300 transition">
+            <button id="btn-undo-measure" title="Undo Last Vertex" class="py-2 px-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition">
+              Undo
+            </button>
+            <button id="btn-clear-measure" class="py-2 px-2.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-700 text-xs font-medium text-slate-300 transition">
               Clear
             </button>
           </div>
 
           <div id="measure-stats" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5 text-xs font-mono">
             <div class="flex justify-between">
+              <span class="text-slate-400 font-sans">Mode:</span>
+              <span id="measure-mode-label" class="text-amber-300 font-sans font-medium">Distance</span>
+            </div>
+            <div class="flex justify-between">
               <span class="text-slate-400 font-sans">Vertices:</span>
               <span id="measure-vertices-count" class="text-slate-200">0</span>
             </div>
-            <div class="flex justify-between">
+            <div id="row-measure-last-seg" class="flex justify-between">
               <span class="text-slate-400 font-sans">Last Segment:</span>
               <span id="measure-last-seg" class="text-slate-200">0 m</span>
             </div>
             <div class="flex justify-between border-t border-slate-800 pt-1.5">
-              <span class="text-slate-300 font-sans font-medium">Total Distance:</span>
+              <span id="measure-total-label" class="text-slate-300 font-sans font-medium">Total Distance:</span>
               <span id="measure-total-dist" class="text-amber-400 font-semibold">0 m</span>
+            </div>
+            <div id="row-measure-area-sqm" class="hidden flex justify-between border-t border-slate-800 pt-1.5">
+              <span class="text-slate-300 font-sans font-medium">Area (sq m):</span>
+              <span id="measure-area-sqm" class="text-emerald-400 font-semibold">0 m²</span>
+            </div>
+            <div id="row-measure-area-sqkm" class="hidden flex justify-between">
+              <span class="text-slate-400 font-sans">Area (sq km):</span>
+              <span id="measure-area-sqkm" class="text-emerald-300">0.0000 km²</span>
+            </div>
+            <div id="row-measure-area-alt" class="hidden flex justify-between">
+              <span class="text-slate-400 font-sans">Hectares / Acres:</span>
+              <span id="measure-area-alt" class="text-slate-200">0 ha · 0 ac</span>
             </div>
           </div>
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
-          <h3 class="text-xs font-semibold text-slate-100">Attribute Table</h3>
-          <p class="text-[11px] text-slate-400">Browse, search, and jump to features in the active layer.</p>
+          <h3 class="text-xs font-semibold text-slate-100">Attribute Table &amp; Query</h3>
+          <p class="text-[11px] text-slate-400">Sort columns, filter by property rules, zoom to matches, or export filtered GeoJSON.</p>
           <button id="btn-tools-table" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-2">
             <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -316,8 +387,8 @@
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-950/40 border border-slate-800/80 text-[11px] text-slate-400 space-y-1.5">
-          <div class="font-semibold text-slate-300">Rendering Engine</div>
-          <p>Canvas renderer (<code class="text-sky-400 font-mono">L.canvas</code>) enabled with <code class="text-sky-400 font-mono">preferCanvas: true</code> for smooth performance on mobile and large GeoJSON files.</p>
+          <div class="font-semibold text-slate-300">CRS &amp; Rendering Engine</div>
+          <p>Canvas renderer (<code class="text-sky-400 font-mono">L.canvas</code>) enabled with <code class="text-sky-400 font-mono">preferCanvas: true</code>. Strict WGS84 (<code class="text-emerald-400 font-mono">EPSG:4326</code>) bounds validation active on import. Zero API keys required.</p>
         </div>
       </div>
     </aside>
@@ -325,67 +396,98 @@
     <!-- Map & Bottom Drawer Column -->
     <main class="relative flex-1 flex flex-col min-w-0 h-full overflow-hidden">
 
-      <!-- Floating Top-Left Quick Controls + Google Maps–Style Search Bar -->
-      <div class="absolute top-3 left-3 right-14 z-20 flex flex-wrap items-start gap-2 pointer-events-none">
-        <button id="btn-expand-sidebar" title="Open Sidebar" class="pointer-events-auto hidden p-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-slate-200 shadow-lg transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+      <!-- Floating Top-Left Quick Controls + Search + Karnataka Admin Quick Bar -->
+      <div class="absolute top-3 left-3 right-14 z-20 flex flex-col gap-2 pointer-events-none">
+        <div class="flex flex-wrap items-start gap-2">
+          <button id="btn-expand-sidebar" title="Open Sidebar" class="pointer-events-auto hidden p-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-slate-200 shadow-lg transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
 
-        <!-- Floating Map Search Bar -->
-        <div id="map-search-container" class="pointer-events-auto relative flex-1 min-w-[180px] max-w-md">
-          <div class="flex items-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 focus-within:border-sky-500 shadow-lg transition overflow-hidden">
-            <span class="pl-3 pr-2 text-slate-400 shrink-0">
-              <svg id="map-search-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <svg id="map-search-spinner" class="w-4 h-4 text-sky-400 animate-spin hidden" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-              </svg>
-            </span>
-            <input
-              id="map-search-input"
-              type="search"
-              autocomplete="off"
-              autocorrect="off"
-              spellcheck="false"
-              placeholder="Search places, features, or lat, lng..."
-              class="w-full py-2.5 pr-2 bg-transparent text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none select-text"
-            />
-            <button id="map-search-clear" title="Clear Search" class="hidden p-2 mr-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+          <!-- Floating Map Search Bar -->
+          <div id="map-search-container" class="pointer-events-auto relative flex-1 min-w-[170px] max-w-md">
+            <div class="flex items-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 focus-within:border-sky-500 shadow-lg transition overflow-hidden">
+              <span class="pl-3 pr-2 text-slate-400 shrink-0">
+                <svg id="map-search-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <svg id="map-search-spinner" class="w-4 h-4 text-sky-400 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+              </span>
+              <input
+                id="map-search-input"
+                type="search"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                placeholder="Search ward, village, survey, place, or lat, lng..."
+                class="w-full py-2.5 pr-2 bg-transparent text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none select-text"
+              />
+              <button id="map-search-clear" title="Clear Search" class="hidden p-2 mr-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Search Results Dropdown -->
+            <div id="map-search-results" class="hidden mt-1.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl overflow-hidden max-h-[60vh] overflow-y-auto divide-y divide-slate-800"></div>
           </div>
 
-          <!-- Search Results Dropdown -->
-          <div id="map-search-results" class="hidden mt-1.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl overflow-hidden max-h-[60vh] overflow-y-auto divide-y divide-slate-800"></div>
+          <button id="btn-quick-measure" title="Toggle Distance Measurement" class="pointer-events-auto p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-slate-200 shadow-lg transition flex items-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span class="hidden md:inline">Distance</span>
+          </button>
+
+          <button id="btn-quick-area" title="Toggle Area Measurement" class="pointer-events-auto p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-slate-200 shadow-lg transition flex items-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" />
+            </svg>
+            <span class="hidden md:inline">Area</span>
+          </button>
+
+          <button id="btn-quick-table" title="Toggle Attribute Table" class="pointer-events-auto p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-slate-200 shadow-lg transition flex items-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span class="hidden md:inline">Table</span>
+          </button>
         </div>
 
-        <button id="btn-quick-measure" title="Toggle Distance Measurement" class="pointer-events-auto p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-slate-200 shadow-lg transition flex items-center gap-1.5 shrink-0">
-          <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-          </svg>
-          <span class="hidden md:inline">Measure</span>
-        </button>
-
-        <button id="btn-quick-table" title="Toggle Attribute Table" class="pointer-events-auto p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-slate-200 shadow-lg transition flex items-center gap-1.5 shrink-0">
-          <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span class="hidden md:inline">Table</span>
-        </button>
+        <!-- Floating Quick Admin Switcher Bar (BBMP Wards, District, Taluk, Hobli, Village, Cadastral) -->
+        <div id="floating-admin-bar" class="pointer-events-auto flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 backdrop-blur-md border border-slate-700/80 shadow-lg overflow-x-auto no-scrollbar max-w-full w-fit"></div>
       </div>
 
       <!-- Full-Bleed Leaflet Map -->
-      <div class="relative flex-1 w-full min-h-0">
+      <div class="relative flex-1 w-full min-h-[280px]">
         <div id="map" class="w-full h-full z-10"></div>
 
+        <!-- Quick Base Map Switcher (Bottom-Left above scale bar) -->
+        <div id="basemap-switcher" class="absolute bottom-9 left-3 z-20 p-1 rounded-xl bg-slate-900/92 backdrop-blur-md border border-slate-700/90 shadow-xl flex items-center gap-1 flex-wrap max-w-[92vw]">
+          <button data-basemap="osm" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition bg-sky-500/20 text-sky-300 border border-sky-500/40">
+            OSM
+          </button>
+          <button data-basemap="dark" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition text-slate-300 hover:bg-slate-800 border border-transparent">
+            Dark
+          </button>
+          <button data-basemap="light" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition text-slate-300 hover:bg-slate-800 border border-transparent">
+            Light
+          </button>
+          <button data-basemap="street" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition text-slate-300 hover:bg-slate-800 border border-transparent">
+            Street
+          </button>
+          <button data-basemap="satellite" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition text-slate-300 hover:bg-slate-800 border border-transparent">
+            Satellite
+          </button>
+        </div>
+
         <!-- Floating Bottom-Right HUD Pill -->
-        <div id="hud-pill" class="absolute bottom-7 right-3 z-20 px-3 py-1.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700/80 shadow-xl flex items-center gap-3 text-[11px] font-mono text-slate-200 pointer-events-none">
+        <div id="hud-pill" class="hidden sm:flex absolute bottom-7 right-3 z-20 px-3 py-1.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700/80 shadow-xl items-center gap-3 text-[11px] font-mono text-slate-200 pointer-events-none">
           <div class="flex items-center gap-1">
             <span class="text-slate-500">LAT</span>
             <span id="hud-lat">12.971600</span>
@@ -404,27 +506,65 @@
       </div>
 
       <!-- Collapsible Bottom Drawer: Attribute Table -->
-      <section id="attribute-drawer" class="hidden z-20 h-[280px] bg-slate-900 border-t border-slate-800 flex flex-col shrink-0 shadow-2xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-800 bg-slate-950/60">
-          <div class="flex items-center gap-2.5">
+      <section id="attribute-drawer" class="hidden z-20 h-[310px] bg-slate-900 border-t border-slate-800 flex flex-col shrink-0 shadow-2xl">
+        <!-- Row 1: Layer select, row count, actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-slate-800 bg-slate-950/60">
+          <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Attribute Table</h2>
             <select id="table-layer-select" class="bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-sky-500">
               <option value="">No layers</option>
             </select>
             <span id="table-row-count" class="text-[11px] font-mono text-slate-400">0 rows</span>
           </div>
-          <div class="flex items-center gap-2">
-            <div class="relative">
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-zoom-filtered" title="Zoom map to all matching filtered features" class="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-[11px] font-medium text-sky-300 transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
               </svg>
-              <input id="table-search" type="text" placeholder="Search properties..." class="pl-8 pr-3 py-1.5 w-48 sm:w-64 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500" />
-            </div>
+              Zoom to Filtered
+            </button>
+            <button id="btn-export-filtered" title="Download matching filtered features as GeoJSON" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] font-medium text-emerald-300 transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Export Filtered
+            </button>
             <button id="btn-close-table" title="Close Attribute Table" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Property Filter Bar & Quick Search -->
+        <div class="flex flex-wrap items-center gap-2 px-4 py-2 border-b border-slate-800 bg-slate-900/90 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Filter</span>
+            <select id="filter-prop-select" class="bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-sky-500">
+              <option value="">Any property</option>
+            </select>
+            <select id="filter-op-select" class="bg-slate-800 border border-slate-700 text-xs font-mono text-sky-300 rounded-lg px-2 py-1 focus:outline-none focus:border-sky-500">
+              <option value="contains">contains</option>
+              <option value="==">==</option>
+              <option value="!=">!=</option>
+              <option value=">">&gt;</option>
+              <option value=">=">&gt;=</option>
+              <option value="<">&lt;</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="filter-val-input" type="text" placeholder="Value..." class="px-2.5 py-1 w-32 sm:w-40 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500 select-text" />
+            <button id="btn-clear-filter" class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-[11px] text-slate-300 hover:text-rose-300 border border-slate-700 transition">
+              Reset
+            </button>
+          </div>
+
+          <div class="relative ml-auto">
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="table-search" type="text" placeholder="Quick search or prop == val..." class="pl-8 pr-3 py-1 w-48 sm:w-56 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500 select-text" />
           </div>
         </div>
 
@@ -445,7 +585,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
       </svg>
       <p class="text-base font-semibold text-slate-100">Drop GeoJSON files anywhere</p>
-      <p class="text-xs text-slate-400 mt-1">Supports .geojson and .json FeatureCollections, Features, or Geometries</p>
+      <p class="text-xs text-slate-400 mt-1">Supports WGS84 (.geojson / .json) KGIS &amp; BBMP Wards layers</p>
     </div>
   </div>
 
@@ -463,16 +603,45 @@
       <div class="p-5 space-y-3.5">
         <div>
           <label for="paste-layer-name" class="block text-xs font-medium text-slate-300 mb-1">Layer Name</label>
-          <input id="paste-layer-name" type="text" placeholder="e.g. Custom Sites" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+          <input id="paste-layer-name" type="text" placeholder="e.g. BBMP Wards / KGIS Hobli" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-500 select-text" />
         </div>
         <div>
-          <label for="paste-geojson-text" class="block text-xs font-medium text-slate-300 mb-1">GeoJSON Payload</label>
-          <textarea id="paste-geojson-text" rows="9" placeholder='{"type": "FeatureCollection", "features": [...]}' class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500 resize-y"></textarea>
+          <label for="paste-geojson-text" class="block text-xs font-medium text-slate-300 mb-1">GeoJSON Payload (WGS84 / EPSG:4326)</label>
+          <textarea id="paste-geojson-text" rows="9" placeholder='{"type": "FeatureCollection", "features": [...]}' class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500 resize-y select-text"></textarea>
         </div>
       </div>
       <div class="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-slate-800 bg-slate-950/50">
         <button id="btn-cancel-paste" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition">Cancel</button>
         <button id="btn-submit-paste" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white transition">Add to Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Validation & CRS Error Alert Modal -->
+  <div id="validation-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-rose-500/50 shadow-2xl overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-rose-500/10">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+          </span>
+          <h2 id="val-modal-title" class="text-sm font-semibold text-rose-200">GeoJSON Validation Error</h2>
+        </div>
+        <button id="btn-close-validation" class="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs select-text">
+        <p id="val-modal-message" class="text-slate-200 leading-relaxed"></p>
+        <div id="val-modal-details" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-rose-300 space-y-1"></div>
+        <div id="val-modal-hint" class="hidden p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-200 leading-relaxed"></div>
+      </div>
+      <div class="flex items-center justify-end px-5 py-3 border-t border-slate-800 bg-slate-950/50">
+        <button id="btn-ok-validation" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 transition">Dismiss</button>
       </div>
     </div>
   </div>
@@ -501,6 +670,30 @@
         '#fb923c',
       ];
 
+      const CATEGORICAL_PALETTE = [
+        '#38bdf8', '#f43f5e', '#10b981', '#f59e0b', '#a855f7',
+        '#ec4899', '#14b8a6', '#fb923c', '#84cc16', '#6366f1',
+        '#e879f9', '#22d3ee',
+      ];
+
+      const CHOROPLETH_RAMPS = {
+        viridis: { label: 'Viridis', colors: ['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725'] },
+        ocean: { label: 'Cyan-Blue', colors: ['#0c4a6e', '#0369a1', '#0284c7', '#38bdf8', '#bae6fd'] },
+        heat: { label: 'Amber-Red', colors: ['#fef08a', '#facc15', '#f97316', '#ef4444', '#991b1b'] },
+        emerald: { label: 'Emerald', colors: ['#064e3b', '#047857', '#10b981', '#34d399', '#a7f3d0'] },
+      };
+
+      const ADMIN_SLOTS = [
+        { key: 'bbmp_wards', label: 'BBMP Wards', short: 'BBMP Wards', path: 'data/bbmp_wards.geojson', manifestPath: 'data/bbmp_wards/manifest.json', color: '#38bdf8', match: /ward|bbmp|geptis/i },
+        { key: 'bda_layouts', label: 'BDA Layouts', short: 'BDA Layouts', path: 'data/bda_layouts.geojson', manifestPath: 'data/bda_layouts/manifest.json', color: '#14b8a6', match: /bda|layout/i },
+        { key: 'state', label: 'State', short: 'State', path: 'data/kgis_state.geojson', color: '#6366f1', match: /state|layer_0/i },
+        { key: 'district', label: 'District', short: 'District', path: 'data/kgis_district.geojson', color: '#a855f7', match: /district|dist|layer_1/i },
+        { key: 'taluk', label: 'Taluk', short: 'Taluk', path: 'data/kgis_taluk.geojson', color: '#f59e0b', match: /taluk|taluka|layer_2/i },
+        { key: 'hobli', label: 'Hobli', short: 'Hobli', path: 'data/kgis_hobli.geojson', color: '#10b981', match: /hobli|layer_3/i },
+        { key: 'village', label: 'Village', short: 'Village', path: 'data/kgis_village.geojson', manifestPath: 'data/kgis_village/manifest.json', color: '#ec4899', match: /village|gram|layer_4/i },
+        { key: 'cadastral', label: 'Cadastral', short: 'Cadastral', path: 'data/kgis_cadastral.geojson', manifestPath: 'data/kgis_cadastral/manifest.json', color: '#f43f5e', match: /cadastral|survey|parcel|hissa|layer_5/i },
+      ];
+
       let colorCursor = 0;
       let layerIdCounter = 1;
 
@@ -508,16 +701,26 @@
         layers: [],
         activeLayerId: null,
         selected: null,
+        activeBasemap: 'osm',
+        soloAdminMode: true,
+        activeAdminSlot: null,
+        pendingSlotUpload: null,
+        manifestCache: new Map(),
+        activeManifestSlot: null,
         measuring: false,
+        measureMode: 'distance',
         measurePoints: [],
         measureLayerGroup: null,
-        measurePolyline: null,
+        measureShape: null,
+        measureAreaTooltip: null,
         searchMarker: null,
         searchCache: new Map(),
+        tableSort: { key: null, dir: null },
+        lastFilteredSubLayers: [],
       };
 
       // =========================================================================
-      // 2. LEAFLET 1.9.4 MAP INITIALIZATION (100% Free, No API Key Basemaps)
+      // 2. LEAFLET 1.9.4 MAP INITIALIZATION (100% Free, Zero API Keys — OSM + Esri)
       // =========================================================================
       const canvasRenderer = L.canvas({ padding: 0.5, tolerance: 5 });
 
@@ -533,26 +736,50 @@
       L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
 
       const basemaps = {
-        'Street Map (OSM)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        osm: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap contributors &amp; GIS User Community',
           maxZoom: 19,
         }),
-        'Satellite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
-          maxZoom: 19,
-        }),
-        'Dark Gray (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        dark: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
           attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
           maxZoom: 16,
         }),
-        'World Streets (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        light: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+          maxZoom: 16,
+        }),
+        street: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
           attribution: 'Tiles &copy; Esri',
+          maxZoom: 19,
+        }),
+        satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
           maxZoom: 19,
         }),
       };
 
-      basemaps['Street Map (OSM)'].addTo(map);
-      L.control.layers(basemaps, null, { position: 'topright' }).addTo(map);
+      basemaps[state.activeBasemap].addTo(map);
+
+      function switchBasemap(key) {
+        if (!basemaps[key] || key === state.activeBasemap) return;
+        map.removeLayer(basemaps[state.activeBasemap]);
+        state.activeBasemap = key;
+        basemaps[key].addTo(map);
+        basemaps[key].bringToBack();
+
+        document.querySelectorAll('.basemap-btn').forEach((btn) => {
+          const active = btn.dataset.basemap === key;
+          btn.classList.toggle('bg-sky-500/20', active);
+          btn.classList.toggle('text-sky-300', active);
+          btn.classList.toggle('border-sky-500/40', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+
+      document.querySelectorAll('.basemap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchBasemap(btn.dataset.basemap));
+      });
 
       state.measureLayerGroup = L.layerGroup().addTo(map);
 
@@ -570,7 +797,7 @@
       });
 
       // =========================================================================
-      // 3. TOAST NOTIFICATIONS
+      // 3. TOAST & VALIDATION ALERT NOTIFICATIONS
       // =========================================================================
       function showToast(message, type = 'info') {
         const container = document.getElementById('toast-container');
@@ -578,6 +805,7 @@
         const colors = {
           info: 'bg-slate-900 border-sky-500/50 text-slate-100',
           success: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+          warning: 'bg-slate-900 border-amber-500/60 text-amber-200',
           error: 'bg-slate-900 border-rose-500/60 text-rose-200',
         };
         toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
@@ -588,11 +816,43 @@
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(-6px)';
           setTimeout(() => toast.remove(), 300);
-        }, 3600);
+        }, 4200);
       }
 
+      const validationModal = document.getElementById('validation-modal');
+      function showValidationAlert(title, message, detailsLines = [], hint = '') {
+        document.getElementById('val-modal-title').textContent = title;
+        document.getElementById('val-modal-message').textContent = message;
+
+        const detailsEl = document.getElementById('val-modal-details');
+        if (detailsLines.length > 0) {
+          detailsEl.innerHTML = '';
+          detailsLines.forEach((line) => {
+            const div = document.createElement('div');
+            div.textContent = line;
+            detailsEl.appendChild(div);
+          });
+          detailsEl.classList.remove('hidden');
+        } else {
+          detailsEl.classList.add('hidden');
+        }
+
+        const hintEl = document.getElementById('val-modal-hint');
+        if (hint) {
+          hintEl.textContent = hint;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+
+        validationModal.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-close-validation').addEventListener('click', () => validationModal.classList.add('hidden'));
+      document.getElementById('btn-ok-validation').addEventListener('click', () => validationModal.classList.add('hidden'));
+
       // =========================================================================
-      // 4. GEOJSON VALIDATION & GEOMETRY METRICS
+      // 4. GEOJSON VALIDATION, CRS CHECK & GEOMETRY METRICS
       // =========================================================================
       const VALID_GEOJSON_TYPES = new Set([
         'FeatureCollection',
@@ -606,24 +866,192 @@
         'GeometryCollection',
       ]);
 
-      function validateGeoJSON(obj) {
+      function isGeometryEmpty(geom) {
+        if (!geom || typeof geom !== 'object' || !geom.type) return true;
+        if (geom.type === 'GeometryCollection') {
+          if (!Array.isArray(geom.geometries) || geom.geometries.length === 0) return true;
+          return geom.geometries.every((g) => isGeometryEmpty(g));
+        }
+        const c = geom.coordinates;
+        if (!Array.isArray(c) || c.length === 0) return true;
+        if (geom.type === 'Point') return c.length < 2 || typeof c[0] !== 'number' || typeof c[1] !== 'number';
+        if (geom.type === 'MultiPoint' || geom.type === 'LineString') return c.length === 0;
+        if (geom.type === 'Polygon' || geom.type === 'MultiLineString') return !Array.isArray(c[0]) || c[0].length === 0;
+        if (geom.type === 'MultiPolygon') return !Array.isArray(c[0]) || !Array.isArray(c[0][0]) || c[0][0].length === 0;
+        return false;
+      }
+
+      function scanCoordinatesForCRS(geom, stats) {
+        if (!geom) return;
+        if (geom.type === 'GeometryCollection' && Array.isArray(geom.geometries)) {
+          geom.geometries.forEach((g) => scanCoordinatesForCRS(g, stats));
+          return;
+        }
+        const walk = (node) => {
+          if (!Array.isArray(node) || node.length === 0) return;
+          if (typeof node[0] === 'number') {
+            const x = node[0];
+            const y = node[1];
+            if (!Number.isFinite(x) || !Number.isFinite(y)) {
+              stats.invalidNumbers++;
+              return;
+            }
+            stats.totalCoords++;
+            if (x < stats.minX) stats.minX = x;
+            if (x > stats.maxX) stats.maxX = x;
+            if (y < stats.minY) stats.minY = y;
+            if (y > stats.maxY) stats.maxY = y;
+            if (x < -180 || x > 180 || y < -90 || y > 90) {
+              stats.outOfBounds++;
+            }
+          } else {
+            for (let i = 0; i < node.length; i++) walk(node[i]);
+          }
+        };
+        walk(geom.coordinates);
+      }
+
+      function validateAndInspectGeoJSON(obj, sourceName) {
         if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-          throw new Error('Root must be a valid GeoJSON object.');
+          return {
+            ok: false,
+            title: 'Invalid GeoJSON Structure',
+            message: `"${sourceName}" does not have a valid GeoJSON root object.`,
+            details: ['Expected a JSON object with a "type" property (e.g., FeatureCollection, Feature, or Geometry).'],
+            hint: 'Verify that the file is a valid GeoJSON object and not a bare JSON array or metadata wrapper.',
+          };
         }
+
         if (!VALID_GEOJSON_TYPES.has(obj.type)) {
-          throw new Error(`Invalid GeoJSON type: "${obj.type || 'undefined'}".`);
+          return {
+            ok: false,
+            title: 'Unsupported GeoJSON Type',
+            message: `"${sourceName}" has an unrecognized GeoJSON type: "${obj.type || 'undefined'}".`,
+            details: ['Supported types: FeatureCollection, Feature, Point, MultiPoint, LineString, MultiLineString, Polygon, MultiPolygon, GeometryCollection.'],
+            hint: 'Check if this is a TopoJSON or ArcGIS REST JSON file—convert it to standard GeoJSON before loading.',
+          };
         }
+
         if (obj.type === 'FeatureCollection' && !Array.isArray(obj.features)) {
-          throw new Error('FeatureCollection must have a "features" array.');
+          return {
+            ok: false,
+            title: 'Malformed FeatureCollection',
+            message: `"${sourceName}" is a FeatureCollection but is missing a valid "features" array.`,
+            details: ['Expected "features": [ ... ].'],
+          };
         }
-        return true;
+
+        let features = [];
+        if (obj.type === 'FeatureCollection') {
+          features = obj.features;
+        } else if (obj.type === 'Feature') {
+          features = [obj];
+        } else {
+          features = [{ type: 'Feature', properties: {}, geometry: obj }];
+        }
+
+        if (features.length === 0) {
+          return {
+            ok: false,
+            title: 'Empty GeoJSON Dataset',
+            message: `"${sourceName}" contains 0 features.`,
+            details: ['FeatureCollection.features array is empty.'],
+            hint: 'Confirm your spatial export or query returned at least one feature.',
+          };
+        }
+
+        let emptyGeomCount = 0;
+        const validFeatures = [];
+        const crsStats = {
+          totalCoords: 0,
+          invalidNumbers: 0,
+          outOfBounds: 0,
+          minX: Infinity,
+          maxX: -Infinity,
+          minY: Infinity,
+          maxY: -Infinity,
+        };
+
+        features.forEach((f) => {
+          if (!f || typeof f !== 'object' || isGeometryEmpty(f.geometry)) {
+            emptyGeomCount++;
+          } else {
+            validFeatures.push(f);
+            scanCoordinatesForCRS(f.geometry, crsStats);
+          }
+        });
+
+        if (validFeatures.length === 0) {
+          return {
+            ok: false,
+            title: 'Empty or Null Geometries',
+            message: `All ${features.length} feature(s) in "${sourceName}" have null or empty geometries.`,
+            details: [`Total features: ${features.length}`, `Empty/null geometries: ${emptyGeomCount}`],
+            hint: 'Ensure geometry coordinates are populated before exporting to GeoJSON.',
+          };
+        }
+
+        if (crsStats.invalidNumbers > 0) {
+          return {
+            ok: false,
+            title: 'Corrupted Coordinate Values',
+            message: `"${sourceName}" contains ${crsStats.invalidNumbers} non-numeric or NaN coordinate pair(s).`,
+            details: [`Invalid coordinate pairs: ${crsStats.invalidNumbers}`],
+            hint: 'Clean null/NaN vertex values in your GIS tool before importing.',
+          };
+        }
+
+        if (crsStats.outOfBounds > 0) {
+          const declaredCrs = obj.crs?.properties?.name || 'Unknown / Projected CRS';
+          const looksLikeUTM = crsStats.maxX > 100000 && crsStats.maxY > 1000000;
+          const looksLikeWebMercator = Math.abs(crsStats.maxX) > 2000000 || Math.abs(crsStats.maxY) > 2000000;
+          const crsGuess = looksLikeWebMercator
+            ? 'Likely Web Mercator (EPSG:3857)'
+            : looksLikeUTM
+              ? 'Likely UTM projected coordinates (e.g., EPSG:32643 for Karnataka/KGIS)'
+              : 'Projected or non-WGS84 coordinate system';
+
+          return {
+            ok: false,
+            title: 'Non-WGS84 Coordinates Detected',
+            message: `"${sourceName}" has coordinates outside valid WGS84 latitude/longitude bounds [-180, -90, 180, 90].`,
+            details: [
+              `Declared CRS: ${declaredCrs}`,
+              `Detected X range: [${crsStats.minX.toFixed(2)}, ${crsStats.maxX.toFixed(2)}]`,
+              `Detected Y range: [${crsStats.minY.toFixed(2)}, ${crsStats.maxY.toFixed(2)}]`,
+              `Out-of-bounds vertices: ${crsStats.outOfBounds.toLocaleString()} / ${crsStats.totalCoords.toLocaleString()}`,
+              `Diagnosis: ${crsGuess}`,
+            ],
+            hint: 'Leaflet requires WGS84 (EPSG:4326). Reproject your file in QGIS (Export → EPSG:4326) or via GDAL: ogr2ogr -f GeoJSON -t_srs EPSG:4326 out_wgs84.geojson input.geojson',
+          };
+        }
+
+        const sanitizedData = obj.type === 'FeatureCollection'
+          ? { type: 'FeatureCollection', features: validFeatures }
+          : validFeatures[0];
+
+        return {
+          ok: true,
+          data: sanitizedData,
+          emptyGeomCount,
+          validCount: validFeatures.length,
+        };
       }
 
       function formatDistance(meters) {
+        if (!Number.isFinite(meters) || meters < 0) return '0 m';
         if (meters >= 1000) {
           return `${(meters / 1000).toFixed(3)} km (${meters.toFixed(1)} m)`;
         }
         return `${meters.toFixed(2)} m`;
+      }
+
+      function formatAreaCompact(sqMeters) {
+        if (!Number.isFinite(sqMeters) || sqMeters <= 0) return '0 m²';
+        if (sqMeters >= 1_000_000) {
+          return `${(sqMeters / 1_000_000).toFixed(4)} km²`;
+        }
+        return `${sqMeters.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²`;
       }
 
       function computeLineLength(coords) {
@@ -673,15 +1101,16 @@
           return { kind: 'MultiPoint', count: coords.length, first: coords[0] };
         }
         if (type === 'LineString') {
-          return { kind: 'Line', length: computeLineLength(coords) };
+          return { kind: 'Line', length: computeLineLength(coords), vertices: coords.length };
         }
         if (type === 'MultiLineString') {
           const length = coords.reduce((sum, line) => sum + computeLineLength(line), 0);
-          return { kind: 'Line', length };
+          const vertices = coords.reduce((sum, line) => sum + line.length, 0);
+          return { kind: 'Line', length, vertices, parts: coords.length };
         }
         if (type === 'Polygon') {
           const m = computePolygonMetrics(coords);
-          return { kind: 'Polygon', area: m.area, perimeter: m.perimeter };
+          return { kind: 'Polygon', area: m.area, perimeter: m.perimeter, rings: coords.length };
         }
         if (type === 'MultiPolygon') {
           let area = 0;
@@ -691,9 +1120,48 @@
             area += m.area;
             perimeter += m.perimeter;
           });
-          return { kind: 'Polygon', area, perimeter };
+          return { kind: 'Polygon', area, perimeter, parts: coords.length };
+        }
+        if (type === 'GeometryCollection' && Array.isArray(geometry.geometries)) {
+          let area = 0;
+          let length = 0;
+          geometry.geometries.forEach((g) => {
+            const gm = computeGeometryMetrics(g);
+            if (!gm) return;
+            if (gm.kind === 'Polygon') {
+              area += gm.area;
+              length += gm.perimeter;
+            } else if (gm.kind === 'Line') {
+              length += gm.length;
+            }
+          });
+          return { kind: 'Collection', count: geometry.geometries.length, area, length };
         }
         return { kind: 'Other', type };
+      }
+
+      function getFeatureDisplayName(feature) {
+        const p = feature?.properties || {};
+        return (
+          p.name ||
+          p.title ||
+          p.WARD_NAME ||
+          p.ward_name ||
+          p.KGISWardName ||
+          p.VILLAGE_NAME ||
+          p.village_name ||
+          p.HOBLI_NAME ||
+          p.hobli_name ||
+          p.TALUK_NAME ||
+          p.taluk_name ||
+          p.DISTRICT_NAME ||
+          p.district_name ||
+          p.SURVEY_NO ||
+          p.survey_no ||
+          p.id ||
+          feature?.geometry?.type ||
+          'Feature'
+        );
       }
 
       function copyToClipboard(text) {
@@ -725,7 +1193,7 @@
         const title = document.createElement('strong');
         title.className = 'text-sky-400 font-semibold truncate';
         const props = feature.properties || {};
-        title.textContent = props.name || props.title || props.id || feature.geometry?.type || 'Feature';
+        title.textContent = String(getFeatureDisplayName(feature));
 
         const badge = document.createElement('span');
         badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0';
@@ -778,16 +1246,125 @@
       }
 
       // =========================================================================
-      // 6. LAYER CREATION & MANAGEMENT
+      // 6. LAYER STYLING, SYMBOLOGY (SINGLE / CATEGORICAL / CHOROPLETH) & MANAGEMENT
       // =========================================================================
-      function getLayerStyle(layerObj) {
+      function computeLayerSymbologyCache(layerObj) {
+        const mode = layerObj.symbology.mode;
+        const prop = layerObj.symbology.property;
+        layerObj.symbology.legend = [];
+        layerObj.symbology.categoryMap = new Map();
+        layerObj.symbology.breaks = null;
+        layerObj.symbology.error = null;
+
+        if (mode === 'single' || !prop) return;
+
+        if (mode === 'categorical') {
+          const counts = new Map();
+          layerObj.subLayers.forEach((sl) => {
+            const raw = sl.feature?.properties?.[prop];
+            const key = raw === undefined || raw === null || raw === '' ? '(Empty)' : String(raw);
+            counts.set(key, (counts.get(key) || 0) + 1);
+          });
+          const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+          sorted.forEach(([val, count], idx) => {
+            const color = CATEGORICAL_PALETTE[idx % CATEGORICAL_PALETTE.length];
+            layerObj.symbology.categoryMap.set(val, color);
+            if (idx < 8) {
+              layerObj.symbology.legend.push({ label: `${val} (${count})`, color });
+            }
+          });
+          if (sorted.length > 8) {
+            layerObj.symbology.legend.push({ label: `+ ${sorted.length - 8} more categories`, color: '#64748b' });
+          }
+        } else if (mode === 'choropleth') {
+          const nums = [];
+          layerObj.subLayers.forEach((sl) => {
+            const raw = sl.feature?.properties?.[prop];
+            const n = typeof raw === 'number' ? raw : parseFloat(String(raw ?? '').replace(/,/g, ''));
+            if (Number.isFinite(n)) nums.push(n);
+          });
+          if (nums.length === 0) {
+            layerObj.symbology.error = `No numeric values found in "${prop}".`;
+            return;
+          }
+          nums.sort((a, b) => a - b);
+          const min = nums[0];
+          const max = nums[nums.length - 1];
+          const ramp = CHOROPLETH_RAMPS[layerObj.symbology.ramp] || CHOROPLETH_RAMPS.viridis;
+          const colors = ramp.colors;
+          const steps = colors.length;
+          const breaks = [];
+          for (let i = 0; i <= steps; i++) {
+            const val = min === max ? min : min + ((max - min) * i) / steps;
+            breaks.push(val);
+          }
+          layerObj.symbology.breaks = { min, max, breaks, colors };
+          for (let i = 0; i < steps; i++) {
+            const lo = breaks[i];
+            const hi = breaks[i + 1];
+            const fmt = (v) => (Math.abs(v) >= 1000 ? v.toLocaleString(undefined, { maximumFractionDigits: 0 }) : Number(v.toFixed(2)));
+            layerObj.symbology.legend.push({
+              label: min === max ? `${fmt(lo)}` : `${fmt(lo)} – ${fmt(hi)}`,
+              color: colors[i],
+            });
+          }
+        }
+      }
+
+      function resolveFeatureFillColor(layerObj, feature) {
+        const sym = layerObj.symbology;
+        if (sym.mode === 'categorical' && sym.property) {
+          const raw = feature?.properties?.[sym.property];
+          const key = raw === undefined || raw === null || raw === '' ? '(Empty)' : String(raw);
+          return sym.categoryMap.get(key) || layerObj.fillColor;
+        }
+        if (sym.mode === 'choropleth' && sym.property && sym.breaks) {
+          const raw = feature?.properties?.[sym.property];
+          const n = typeof raw === 'number' ? raw : parseFloat(String(raw ?? '').replace(/,/g, ''));
+          if (!Number.isFinite(n)) return '#475569';
+          const { min, max, colors } = sym.breaks;
+          if (min === max) return colors[Math.floor(colors.length / 2)];
+          const ratio = Math.max(0, Math.min(1, (n - min) / (max - min)));
+          const idx = Math.min(colors.length - 1, Math.floor(ratio * colors.length));
+          return colors[idx];
+        }
+        return layerObj.fillColor;
+      }
+
+      function getFeatureStyle(layerObj, feature) {
+        const dynamicFill = resolveFeatureFillColor(layerObj, feature);
+        const isLine = feature?.geometry?.type === 'LineString' || feature?.geometry?.type === 'MultiLineString';
+        const useDynamicStroke = isLine && layerObj.symbology.mode !== 'single';
         return {
-          color: layerObj.color,
+          color: useDynamicStroke ? dynamicFill : layerObj.strokeColor,
           weight: layerObj.weight,
-          opacity: 0.95,
-          fillColor: layerObj.color,
+          opacity: layerObj.strokeOpacity,
+          fillColor: dynamicFill,
           fillOpacity: layerObj.fillOpacity,
         };
+      }
+
+      function refreshLayerStyles(layerObj) {
+        computeLayerSymbologyCache(layerObj);
+        layerObj.subLayers.forEach((sl) => {
+          const isSelected = state.selected && state.selected.subLayer === sl;
+          const style = getFeatureStyle(layerObj, sl.feature);
+          if (sl instanceof L.CircleMarker) {
+            sl.setRadius(layerObj.pointRadius);
+            sl.setStyle({
+              color: layerObj.strokeColor,
+              weight: Math.max(1, layerObj.weight * 0.75),
+              opacity: layerObj.strokeOpacity,
+              fillColor: style.fillColor,
+              fillOpacity: Math.min(1, layerObj.fillOpacity + 0.35),
+            });
+          } else if (sl.setStyle) {
+            sl.setStyle(style);
+          }
+          if (isSelected) {
+            applySelectedStyle(sl);
+          }
+        });
       }
 
       function applyHighlightStyle(subLayer) {
@@ -796,7 +1373,7 @@
             color: '#ffffff',
             weight: 4,
             opacity: 1,
-            fillOpacity: 0.75,
+            fillOpacity: 0.78,
           });
         }
         if (subLayer.bringToFront) {
@@ -810,7 +1387,7 @@
             color: '#facc15',
             weight: 4,
             opacity: 1,
-            fillOpacity: 0.65,
+            fillOpacity: 0.72,
           });
         }
         if (subLayer.bringToFront) {
@@ -818,11 +1395,27 @@
         }
       }
 
+      function resetSubLayerStyle(layerObj, subLayer) {
+        const style = getFeatureStyle(layerObj, subLayer.feature);
+        if (subLayer instanceof L.CircleMarker) {
+          subLayer.setRadius(layerObj.pointRadius);
+          subLayer.setStyle({
+            color: layerObj.strokeColor,
+            weight: Math.max(1, layerObj.weight * 0.75),
+            opacity: layerObj.strokeOpacity,
+            fillColor: style.fillColor,
+            fillOpacity: Math.min(1, layerObj.fillOpacity + 0.35),
+          });
+        } else if (subLayer.setStyle) {
+          subLayer.setStyle(style);
+        }
+      }
+
       function clearSelection() {
         if (state.selected) {
           const { layerObj, subLayer } = state.selected;
-          if (layerObj.leafletLayer && subLayer) {
-            layerObj.leafletLayer.resetStyle(subLayer);
+          if (layerObj && subLayer) {
+            resetSubLayerStyle(layerObj, subLayer);
           }
           state.selected = null;
         }
@@ -833,8 +1426,8 @@
       function selectFeature(layerObj, subLayer, openPopupFlag = false) {
         if (state.selected && state.selected.subLayer !== subLayer) {
           const prev = state.selected;
-          if (prev.layerObj.leafletLayer && prev.subLayer) {
-            prev.layerObj.leafletLayer.resetStyle(prev.subLayer);
+          if (prev.layerObj && prev.subLayer) {
+            resetSubLayerStyle(prev.layerObj, prev.subLayer);
           }
         }
 
@@ -849,50 +1442,91 @@
         switchTab('inspector');
       }
 
-      function addGeoJSONLayer(geojsonData, name) {
-        try {
-          validateGeoJSON(geojsonData);
-        } catch (err) {
-          showToast(`Invalid GeoJSON: ${err.message}`, 'error');
+      function detectAdminSlotKey(name) {
+        if (!name) return null;
+        const found = ADMIN_SLOTS.find((s) => s.match.test(name));
+        return found ? found.key : null;
+      }
+
+      function addGeoJSONLayer(geojsonData, name, options = {}) {
+        const layerLabel = name || `Layer ${layerIdCounter}`;
+        const validation = validateAndInspectGeoJSON(geojsonData, layerLabel);
+        if (!validation.ok) {
+          showValidationAlert(validation.title, validation.message, validation.details || [], validation.hint || '');
+          showToast(validation.title, 'error');
           return null;
         }
 
-        const color = ACCENT_PALETTE[colorCursor % ACCENT_PALETTE.length];
-        colorCursor++;
+        const adminSlotKey = options.adminSlotKey || detectAdminSlotKey(layerLabel);
+        const slotMeta = adminSlotKey ? ADMIN_SLOTS.find((s) => s.key === adminSlotKey) : null;
+
+        // If replacing an existing layer bound to the same admin slot, remove the old one cleanly
+        if (adminSlotKey && options.replaceSlot !== false) {
+          const existingIdx = state.layers.findIndex((l) => l.adminSlotKey === adminSlotKey);
+          if (existingIdx !== -1) {
+            const oldLayer = state.layers[existingIdx];
+            if (state.selected && state.selected.layerObj.id === oldLayer.id) clearSelection();
+            map.removeLayer(oldLayer.leafletLayer);
+            state.layers.splice(existingIdx, 1);
+          }
+        }
+
+        const color = options.color || (slotMeta ? slotMeta.color : ACCENT_PALETTE[colorCursor++ % ACCENT_PALETTE.length]);
+        const initiallyVisible = options.visible !== false;
 
         const layerObj = {
           id: `layer-${layerIdCounter++}`,
-          name: name || `Layer ${layerIdCounter - 1}`,
-          color,
-          fillOpacity: 0.35,
-          weight: 2.5,
-          visible: true,
+          name: layerLabel,
+          adminSlotKey: adminSlotKey || null,
+          fillColor: color,
+          strokeColor: color,
+          fillOpacity: 0.34,
+          strokeOpacity: 0.95,
+          weight: 2.2,
+          pointRadius: 7,
+          visible: initiallyVisible,
+          styleExpanded: false,
           featureCount: 0,
           geomTypes: new Set(),
+          propertyKeys: [],
+          symbology: {
+            mode: 'single',
+            property: '',
+            ramp: 'viridis',
+            legend: [],
+            categoryMap: new Map(),
+            breaks: null,
+            error: null,
+          },
           leafletLayer: null,
           subLayers: [],
         };
 
-        const geoJsonLayer = L.geoJSON(geojsonData, {
+        const propKeySet = new Set();
+
+        const geoJsonLayer = L.geoJSON(validation.data, {
           renderer: canvasRenderer,
-          style: function () {
-            return getLayerStyle(layerObj);
+          style: function (feature) {
+            return getFeatureStyle(layerObj, feature);
           },
           pointToLayer: function (feature, latlng) {
             return L.circleMarker(latlng, {
               renderer: canvasRenderer,
-              radius: 7,
-              color: '#ffffff',
-              weight: 2,
-              opacity: 1,
-              fillColor: layerObj.color,
-              fillOpacity: Math.min(1, layerObj.fillOpacity + 0.45),
+              radius: layerObj.pointRadius,
+              color: layerObj.strokeColor,
+              weight: Math.max(1, layerObj.weight * 0.75),
+              opacity: layerObj.strokeOpacity,
+              fillColor: resolveFeatureFillColor(layerObj, feature),
+              fillOpacity: Math.min(1, layerObj.fillOpacity + 0.35),
             });
           },
           onEachFeature: function (feature, subLayer) {
             layerObj.featureCount++;
             if (feature.geometry && feature.geometry.type) {
               layerObj.geomTypes.add(feature.geometry.type);
+            }
+            if (feature.properties && typeof feature.properties === 'object') {
+              Object.keys(feature.properties).forEach((k) => propKeySet.add(k));
             }
             layerObj.subLayers.push(subLayer);
 
@@ -909,7 +1543,7 @@
               if (state.selected && state.selected.subLayer === subLayer) {
                 applySelectedStyle(subLayer);
               } else {
-                geoJsonLayer.resetStyle(subLayer);
+                resetSubLayerStyle(layerObj, subLayer);
               }
             });
 
@@ -921,21 +1555,54 @@
           },
         });
 
+        layerObj.propertyKeys = Array.from(propKeySet);
+        if (layerObj.propertyKeys.length > 0) {
+          layerObj.symbology.property = layerObj.propertyKeys[0];
+        }
         layerObj.leafletLayer = geoJsonLayer;
-        geoJsonLayer.addTo(map);
 
-        state.layers.push(layerObj);
-        state.activeLayerId = layerObj.id;
-
-        const bounds = geoJsonLayer.getBounds();
-        if (bounds && bounds.isValid()) {
-          map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+        if (initiallyVisible) {
+          geoJsonLayer.addTo(map);
         }
 
+        state.layers.push(layerObj);
+        if (initiallyVisible || !state.activeLayerId) {
+          state.activeLayerId = layerObj.id;
+          state.tableSort = { key: null, dir: null };
+        }
+
+        if (adminSlotKey && initiallyVisible) {
+          state.activeAdminSlot = adminSlotKey;
+          if (state.soloAdminMode && !options.skipSoloHide) {
+            state.layers.forEach((l) => {
+              if (l.adminSlotKey && l.adminSlotKey !== adminSlotKey && l.visible) {
+                l.visible = false;
+                map.removeLayer(l.leafletLayer);
+              }
+            });
+          }
+        }
+
+        if (initiallyVisible && options.fitBounds !== false) {
+          const bounds = geoJsonLayer.getBounds();
+          if (bounds && bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+          }
+        }
+
+        renderAdminSwitchers();
         renderLayersList();
         syncTableLayerSelect();
+        syncFilterPropertySelect();
         renderAttributeTable();
-        showToast(`Loaded "${layerObj.name}" (${layerObj.featureCount} features)`, 'success');
+
+        if (!options.silent) {
+          if (validation.emptyGeomCount > 0) {
+            showToast(`Loaded "${layerObj.name}" (${layerObj.featureCount} valid; skipped ${validation.emptyGeomCount} empty)`, 'warning');
+          } else {
+            showToast(`Loaded "${layerObj.name}" (${layerObj.featureCount} features)`, 'success');
+          }
+        }
         return layerObj;
       }
 
@@ -954,33 +1621,356 @@
         if (state.activeLayerId === layerId) {
           state.activeLayerId = state.layers.length ? state.layers[state.layers.length - 1].id : null;
         }
+        if (layerObj.adminSlotKey && state.activeAdminSlot === layerObj.adminSlotKey) {
+          state.activeAdminSlot = null;
+        }
 
+        renderAdminSwitchers();
         renderLayersList();
         syncTableLayerSelect();
+        syncFilterPropertySelect();
         renderAttributeTable();
         showToast(`Removed "${layerObj.name}"`, 'info');
       }
 
-      function exportLayerGeoJSON(layerObj) {
+      // =========================================================================
+      // 6B. KARNATAKA / BBMP ADMIN LAYER SWITCHER (BBMP WARDS, TALUK, HOBLI, VILLAGE, CADASTRAL)
+      // =========================================================================
+      const slotFileInput = document.getElementById('slot-file-input');
+      const chkSoloAdmin = document.getElementById('chk-solo-admin');
+      const adminJumpWrap = document.getElementById('admin-jump-wrap');
+      const adminJumpSelect = document.getElementById('admin-jump-select');
+
+      chkSoloAdmin.addEventListener('change', () => {
+        state.soloAdminMode = chkSoloAdmin.checked;
+        if (state.soloAdminMode && state.activeAdminSlot) {
+          state.layers.forEach((l) => {
+            if (l.adminSlotKey && l.adminSlotKey !== state.activeAdminSlot && l.visible) {
+              l.visible = false;
+              map.removeLayer(l.leafletLayer);
+            }
+          });
+          renderAdminSwitchers();
+          renderLayersList();
+        }
+      });
+
+      function triggerSlotFilePicker(slotKey) {
+        state.pendingSlotUpload = slotKey;
+        slotFileInput.value = '';
+        slotFileInput.click();
+      }
+
+      slotFileInput.addEventListener('change', (e) => {
+        if (!e.target.files.length || !state.pendingSlotUpload) return;
+        const file = e.target.files[0];
+        const slot = ADMIN_SLOTS.find((s) => s.key === state.pendingSlotUpload);
+        state.pendingSlotUpload = null;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            addGeoJSONLayer(parsed, slot ? slot.label : file.name.replace(/\.(geo)?json$/i, ''), {
+              adminSlotKey: slot ? slot.key : null,
+              color: slot ? slot.color : undefined,
+              visible: true,
+            });
+          } catch (err) {
+            showValidationAlert(
+              'Invalid JSON Syntax',
+              `Could not parse "${file.name}" as valid JSON.`,
+              [err.message || 'Unexpected token in JSON input.'],
+              'Verify the GeoJSON file is complete and valid.'
+            );
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      async function activateAdminSlot(slotKey) {
+        const slot = ADMIN_SLOTS.find((s) => s.key === slotKey);
+        if (!slot) return;
+
+        const existing = state.layers.find((l) => l.adminSlotKey === slotKey);
+        if (existing) {
+          if (state.soloAdminMode) {
+            // Show this slot, hide other admin slots
+            state.layers.forEach((l) => {
+              if (!l.adminSlotKey) return;
+              if (l.adminSlotKey === slotKey) {
+                if (!l.visible) {
+                  l.visible = true;
+                  l.leafletLayer.addTo(map);
+                }
+              } else if (l.visible) {
+                l.visible = false;
+                map.removeLayer(l.leafletLayer);
+              }
+            });
+            state.activeAdminSlot = slotKey;
+            state.activeLayerId = existing.id;
+            const b = existing.leafletLayer.getBounds();
+            if (b && b.isValid()) map.fitBounds(b, { padding: [40, 40], maxZoom: 16 });
+          } else {
+            // Toggle independently
+            existing.visible = !existing.visible;
+            if (existing.visible) {
+              existing.leafletLayer.addTo(map);
+              state.activeAdminSlot = slotKey;
+              state.activeLayerId = existing.id;
+              const b = existing.leafletLayer.getBounds();
+              if (b && b.isValid()) map.fitBounds(b, { padding: [40, 40], maxZoom: 16 });
+            } else {
+              map.removeLayer(existing.leafletLayer);
+            }
+          }
+
+          renderAdminSwitchers();
+          renderLayersList();
+          syncTableLayerSelect();
+          syncFilterPropertySelect();
+          renderAttributeTable();
+          return;
+        }
+
+        // Not yet loaded: check hosted manifest.json first (for 199 BBMP wards, BDA layouts, or split cadastral), then single GeoJSON
+        if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+          if (slot.manifestPath) {
+            try {
+              const mRes = await fetch(slot.manifestPath);
+              if (mRes.ok) {
+                const items = await mRes.json();
+                if (Array.isArray(items) && items.length > 0) {
+                  state.manifestCache.set(slot.key, items);
+                  openManifestPicker(slot, items);
+                  showToast(`${slot.label}: select any of ${items.length} files from the sidebar dropdown.`, 'success');
+                  return;
+                }
+              }
+            } catch (err) {
+              // Fall through to single GeoJSON check
+            }
+          }
+          try {
+            showToast(`Fetching ${slot.path}...`, 'info');
+            const res = await fetch(slot.path);
+            if (res.ok) {
+              const data = await res.json();
+              addGeoJSONLayer(data, slot.label, { adminSlotKey: slot.key, color: slot.color, visible: true });
+              return;
+            }
+          } catch (err) {
+            // Fall through to local file picker
+          }
+        }
+
+        // Fallback: open local file picker for this exact slot
+        showToast(`Select your local ${slot.label} GeoJSON file (or tap Load Sample for demo).`, 'info');
+        triggerSlotFilePicker(slotKey);
+      }
+
+      const manifestPickerWrap = document.getElementById('manifest-picker-wrap');
+      const manifestPickerLabel = document.getElementById('manifest-picker-label');
+      const manifestPickerCount = document.getElementById('manifest-picker-count');
+      const manifestPickerSelect = document.getElementById('manifest-picker-select');
+
+      function openManifestPicker(slot, items) {
+        state.activeManifestSlot = slot;
+        manifestPickerLabel.textContent = `${slot.label} Library`;
+        manifestPickerCount.textContent = `${items.length} files`;
+        manifestPickerSelect.innerHTML = `<option value="">Choose ${slot.label} file to load...</option>`;
+        items.forEach((item, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = item.label || item.name || item.file;
+          manifestPickerSelect.appendChild(opt);
+        });
+        manifestPickerWrap.classList.remove('hidden');
+        if (sidebar.classList.contains('hidden')) {
+          sidebar.classList.remove('hidden');
+          btnExpandSidebar.classList.add('hidden');
+          setTimeout(() => map.invalidateSize(), 260);
+        }
+        switchTab('layers');
+      }
+
+      manifestPickerSelect.addEventListener('change', async () => {
+        const idx = parseInt(manifestPickerSelect.value, 10);
+        const slot = state.activeManifestSlot;
+        if (!slot || !Number.isFinite(idx)) return;
+        const items = state.manifestCache.get(slot.key) || [];
+        const item = items[idx];
+        if (!item || !item.file) return;
         try {
-          const data = layerObj.leafletLayer.toGeoJSON();
-          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/geo+json' });
+          showToast(`Loading ${item.label || item.file}...`, 'info');
+          const res = await fetch(item.file);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          addGeoJSONLayer(data, item.label || `${slot.label}`, {
+            adminSlotKey: slot.key,
+            color: slot.color,
+            visible: true,
+          });
+        } catch (err) {
+          showToast(`Could not fetch ${item.file}`, 'error');
+        }
+      });
+
+      function syncAdminJumpDropdown() {
+        const activeLayer =
+          state.layers.find((l) => l.adminSlotKey && l.adminSlotKey === state.activeAdminSlot && l.visible) ||
+          state.layers.find((l) => l.adminSlotKey && l.visible);
+
+        if (!activeLayer || activeLayer.subLayers.length === 0) {
+          adminJumpWrap.classList.add('hidden');
+          return;
+        }
+
+        adminJumpWrap.classList.remove('hidden');
+        adminJumpSelect.innerHTML = `<option value="">Jump to ${activeLayer.name} (${activeLayer.subLayers.length})...</option>`;
+
+        const items = activeLayer.subLayers
+          .map((sl, idx) => ({ idx, label: String(getFeatureDisplayName(sl.feature)) }))
+          .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+
+        items.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = `${activeLayer.id}::${item.idx}`;
+          opt.textContent = item.label;
+          adminJumpSelect.appendChild(opt);
+        });
+      }
+
+      adminJumpSelect.addEventListener('change', () => {
+        const val = adminJumpSelect.value;
+        if (!val) return;
+        const [layerId, idxStr] = val.split('::');
+        const layerObj = state.layers.find((l) => l.id === layerId);
+        const subLayer = layerObj?.subLayers[parseInt(idxStr, 10)];
+        if (!layerObj || !subLayer) return;
+
+        if (!layerObj.visible) {
+          layerObj.visible = true;
+          layerObj.leafletLayer.addTo(map);
+          renderLayersList();
+        }
+        if (subLayer.getBounds) {
+          map.flyToBounds(subLayer.getBounds(), { padding: [50, 50], maxZoom: 16, duration: 0.7 });
+        } else if (subLayer.getLatLng) {
+          map.flyTo(subLayer.getLatLng(), 15, { duration: 0.7 });
+        }
+        selectFeature(layerObj, subLayer, true);
+      });
+
+      function renderAdminSwitchers() {
+        const sidebarGrid = document.getElementById('admin-slots-list');
+        const floatingBar = document.getElementById('floating-admin-bar');
+        sidebarGrid.innerHTML = '';
+        floatingBar.innerHTML = '';
+
+        ADMIN_SLOTS.forEach((slot) => {
+          const loadedLayer = state.layers.find((l) => l.adminSlotKey === slot.key);
+          const isVisible = Boolean(loadedLayer && loadedLayer.visible);
+
+          // 1. Sidebar slot button + local upload icon
+          const wrap = document.createElement('div');
+          wrap.className = `flex items-center rounded-lg border transition overflow-hidden ${
+            isVisible
+              ? 'bg-sky-500/15 border-sky-500/50 text-sky-200'
+              : loadedLayer
+                ? 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600'
+                : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+          }`;
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'flex-1 px-2 py-1.5 text-left text-[11px] font-medium flex items-center gap-1.5 min-w-0';
+          mainBtn.title = loadedLayer
+            ? `Switch to ${slot.label} (${loadedLayer.featureCount} features)`
+            : `Load ${slot.label} (${slot.path} or local file)`;
+
+          const dot = document.createElement('span');
+          dot.className = 'w-2 h-2 rounded-full shrink-0';
+          dot.style.backgroundColor = isVisible ? slot.color : loadedLayer ? '#64748b' : 'transparent';
+          if (!loadedLayer) dot.style.border = `1.5px solid ${slot.color}`;
+
+          const lbl = document.createElement('span');
+          lbl.className = 'truncate';
+          lbl.textContent = slot.label;
+
+          mainBtn.appendChild(dot);
+          mainBtn.appendChild(lbl);
+          mainBtn.addEventListener('click', () => activateAdminSlot(slot.key));
+
+          const uploadBtn = document.createElement('button');
+          uploadBtn.type = 'button';
+          uploadBtn.title = `Upload local GeoJSON for ${slot.label}`;
+          uploadBtn.className = 'px-1.5 py-1.5 text-slate-500 hover:text-sky-400 hover:bg-slate-800/80 transition shrink-0 border-l border-slate-800/80';
+          uploadBtn.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>`;
+          uploadBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerSlotFilePicker(slot.key);
+          });
+
+          wrap.appendChild(mainBtn);
+          wrap.appendChild(uploadBtn);
+          sidebarGrid.appendChild(wrap);
+
+          // 2. Floating map quick-switch pill
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition flex items-center gap-1.5 ${
+            isVisible
+              ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50 shadow-sm'
+              : loadedLayer
+                ? 'text-slate-300 hover:bg-slate-800 border border-transparent'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 border border-transparent'
+          }`;
+          const pillDot = document.createElement('span');
+          pillDot.className = 'w-1.5 h-1.5 rounded-full shrink-0';
+          pillDot.style.backgroundColor = isVisible ? slot.color : loadedLayer ? '#94a3b8' : '#475569';
+
+          const pillText = document.createElement('span');
+          pillText.textContent = slot.short;
+
+          pill.appendChild(pillDot);
+          pill.appendChild(pillText);
+          pill.addEventListener('click', () => activateAdminSlot(slot.key));
+          floatingBar.appendChild(pill);
+        });
+
+        syncAdminJumpDropdown();
+      }
+
+      function downloadGeoJSONFile(geojsonObj, filename) {
+        try {
+          const blob = new Blob([JSON.stringify(geojsonObj, null, 2)], { type: 'application/geo+json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${layerObj.name.replace(/[^a-z0-9_-]/gi, '_')}.geojson`;
+          a.download = filename;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast(`Exported "${layerObj.name}.geojson"`, 'success');
+          return true;
         } catch (err) {
           showToast('Failed to export GeoJSON.', 'error');
+          return false;
+        }
+      }
+
+      function exportLayerGeoJSON(layerObj) {
+        const data = layerObj.leafletLayer.toGeoJSON();
+        const safeName = `${layerObj.name.replace(/[^a-z0-9_-]/gi, '_')}.geojson`;
+        if (downloadGeoJSONFile(data, safeName)) {
+          showToast(`Exported "${safeName}"`, 'success');
         }
       }
 
       // =========================================================================
-      // 7. RENDER LAYERS LIST UI
+      // 7. RENDER LAYERS LIST UI (WITH FULL STYLE & SYMBOLOGY CONTROLS)
       // =========================================================================
       function renderLayersList() {
         const listEl = document.getElementById('layers-list');
@@ -991,14 +1981,14 @@
 
         if (state.layers.length === 0) {
           listEl.innerHTML = `
-            <div class="text-center py-10 px-4">
-              <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <div class="text-center py-6 px-4">
+              <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
               </div>
               <p class="text-xs font-medium text-slate-300">No layers loaded yet</p>
-              <p class="text-[11px] text-slate-500 mt-1">Upload a .geojson file, paste raw JSON, or tap "Load Sample" to explore Bengaluru data.</p>
+              <p class="text-[11px] text-slate-500 mt-1">Tap any Karnataka/BBMP layer above, drop files from your KGIS/Geptis folders, or tap "Load Sample".</p>
             </div>`;
           return;
         }
@@ -1022,10 +2012,16 @@
             layerObj.visible = visCheckbox.checked;
             if (layerObj.visible) {
               layerObj.leafletLayer.addTo(map);
+              if (layerObj.adminSlotKey) state.activeAdminSlot = layerObj.adminSlotKey;
             } else {
               map.removeLayer(layerObj.leafletLayer);
             }
+            renderAdminSwitchers();
           });
+
+          const swatch = document.createElement('span');
+          swatch.className = 'w-2.5 h-2.5 rounded-full shrink-0 border border-white/30';
+          swatch.style.backgroundColor = layerObj.fillColor;
 
           const nameSpan = document.createElement('span');
           nameSpan.className = 'text-xs font-semibold text-slate-100 truncate';
@@ -1033,10 +2029,20 @@
           nameSpan.title = layerObj.name;
 
           leftGroup.appendChild(visCheckbox);
+          leftGroup.appendChild(swatch);
           leftGroup.appendChild(nameSpan);
 
           const actionsGroup = document.createElement('div');
-          actionsGroup.className = 'flex items-center gap-1 shrink-0';
+          actionsGroup.className = 'flex items-center gap-0.5 shrink-0';
+
+          const btnStyle = document.createElement('button');
+          btnStyle.title = 'Layer Styling & Symbology';
+          btnStyle.className = `p-1.5 rounded-lg transition ${layerObj.styleExpanded ? 'text-sky-400 bg-sky-500/15' : 'text-slate-400 hover:text-sky-400 hover:bg-slate-800'}`;
+          btnStyle.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>`;
+          btnStyle.addEventListener('click', () => {
+            layerObj.styleExpanded = !layerObj.styleExpanded;
+            renderLayersList();
+          });
 
           const btnZoom = document.createElement('button');
           btnZoom.title = 'Zoom to Layer Bounds';
@@ -1059,6 +2065,7 @@
           btnRemove.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
           btnRemove.addEventListener('click', () => removeLayer(layerObj.id));
 
+          actionsGroup.appendChild(btnStyle);
           actionsGroup.appendChild(btnZoom);
           actionsGroup.appendChild(btnExport);
           actionsGroup.appendChild(btnRemove);
@@ -1082,28 +2089,55 @@
             metaRow.appendChild(gb);
           });
 
+          if (layerObj.symbology.mode !== 'single') {
+            const symBadge = document.createElement('span');
+            symBadge.className = 'px-1.5 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-300';
+            symBadge.textContent = `${layerObj.symbology.mode === 'choropleth' ? 'Choropleth' : 'Categorical'}: ${layerObj.symbology.property}`;
+            metaRow.appendChild(symBadge);
+          }
+
           card.appendChild(metaRow);
 
-          const styleRow = document.createElement('div');
-          styleRow.className = 'grid grid-cols-12 gap-2 items-center pt-1.5 border-t border-slate-800/80 text-[10px] text-slate-400';
+          const quickStyle = document.createElement('div');
+          quickStyle.className = 'grid grid-cols-12 gap-2 items-center pt-1.5 border-t border-slate-800/80 text-[10px] text-slate-400';
 
-          const colorWrap = document.createElement('div');
-          colorWrap.className = 'col-span-2 flex items-center';
-          const colorInput = document.createElement('input');
-          colorInput.type = 'color';
-          colorInput.value = layerObj.color;
-          colorInput.title = 'Layer Color';
-          colorInput.className = 'w-6 h-6 rounded cursor-pointer bg-transparent border-0';
-          colorInput.addEventListener('input', () => {
-            layerObj.color = colorInput.value;
-            layerObj.leafletLayer.setStyle(() => getLayerStyle(layerObj));
+          const fillWrap = document.createElement('label');
+          fillWrap.className = 'col-span-3 flex items-center gap-1 cursor-pointer';
+          const fillInput = document.createElement('input');
+          fillInput.type = 'color';
+          fillInput.value = layerObj.fillColor;
+          fillInput.title = 'Fill Color';
+          fillInput.className = 'w-5 h-5 rounded cursor-pointer bg-transparent border-0 shrink-0';
+          fillInput.addEventListener('input', () => {
+            layerObj.fillColor = fillInput.value;
+            swatch.style.backgroundColor = fillInput.value;
+            refreshLayerStyles(layerObj);
           });
-          colorWrap.appendChild(colorInput);
+          const fillLbl = document.createElement('span');
+          fillLbl.textContent = 'Fill';
+          fillWrap.appendChild(fillInput);
+          fillWrap.appendChild(fillLbl);
+
+          const strokeWrap = document.createElement('label');
+          strokeWrap.className = 'col-span-3 flex items-center gap-1 cursor-pointer';
+          const strokeInput = document.createElement('input');
+          strokeInput.type = 'color';
+          strokeInput.value = layerObj.strokeColor;
+          strokeInput.title = 'Stroke Color';
+          strokeInput.className = 'w-5 h-5 rounded cursor-pointer bg-transparent border-0 shrink-0';
+          strokeInput.addEventListener('input', () => {
+            layerObj.strokeColor = strokeInput.value;
+            refreshLayerStyles(layerObj);
+          });
+          const strokeLbl = document.createElement('span');
+          strokeLbl.textContent = 'Stroke';
+          strokeWrap.appendChild(strokeInput);
+          strokeWrap.appendChild(strokeLbl);
 
           const opacityWrap = document.createElement('div');
-          opacityWrap.className = 'col-span-5 flex flex-col gap-0.5';
+          opacityWrap.className = 'col-span-6 flex flex-col gap-0.5';
           const opLabel = document.createElement('span');
-          opLabel.textContent = `Fill ${Math.round(layerObj.fillOpacity * 100)}%`;
+          opLabel.textContent = `Opacity ${Math.round(layerObj.fillOpacity * 100)}%`;
           const opSlider = document.createElement('input');
           opSlider.type = 'range';
           opSlider.min = '0';
@@ -1113,42 +2147,180 @@
           opSlider.className = 'w-full accent-sky-500 h-1 bg-slate-800 rounded-lg cursor-pointer';
           opSlider.addEventListener('input', () => {
             layerObj.fillOpacity = parseFloat(opSlider.value);
-            opLabel.textContent = `Fill ${Math.round(layerObj.fillOpacity * 100)}%`;
-            layerObj.leafletLayer.setStyle(() => getLayerStyle(layerObj));
+            opLabel.textContent = `Opacity ${Math.round(layerObj.fillOpacity * 100)}%`;
+            refreshLayerStyles(layerObj);
           });
           opacityWrap.appendChild(opLabel);
           opacityWrap.appendChild(opSlider);
 
-          const weightWrap = document.createElement('div');
-          weightWrap.className = 'col-span-5 flex flex-col gap-0.5';
-          const wtLabel = document.createElement('span');
-          wtLabel.textContent = `Stroke ${layerObj.weight}px`;
-          const wtSlider = document.createElement('input');
-          wtSlider.type = 'range';
-          wtSlider.min = '0.5';
-          wtSlider.max = '8';
-          wtSlider.step = '0.5';
-          wtSlider.value = layerObj.weight;
-          wtSlider.className = 'w-full accent-sky-500 h-1 bg-slate-800 rounded-lg cursor-pointer';
-          wtSlider.addEventListener('input', () => {
-            layerObj.weight = parseFloat(wtSlider.value);
-            wtLabel.textContent = `Stroke ${layerObj.weight}px`;
-            layerObj.leafletLayer.setStyle(() => getLayerStyle(layerObj));
-          });
-          weightWrap.appendChild(wtLabel);
-          weightWrap.appendChild(wtSlider);
+          quickStyle.appendChild(fillWrap);
+          quickStyle.appendChild(strokeWrap);
+          quickStyle.appendChild(opacityWrap);
+          card.appendChild(quickStyle);
 
-          styleRow.appendChild(colorWrap);
-          styleRow.appendChild(opacityWrap);
-          styleRow.appendChild(weightWrap);
-          card.appendChild(styleRow);
+          if (layerObj.styleExpanded) {
+            const advPanel = document.createElement('div');
+            advPanel.className = 'pt-2.5 border-t border-slate-800/80 space-y-2.5 text-[11px]';
+
+            const slidersGrid = document.createElement('div');
+            slidersGrid.className = 'grid grid-cols-2 gap-2.5 text-[10px] text-slate-400';
+
+            const wtWrap = document.createElement('div');
+            wtWrap.className = 'flex flex-col gap-0.5';
+            const wtLabel = document.createElement('span');
+            wtLabel.textContent = `Weight ${layerObj.weight}px`;
+            const wtSlider = document.createElement('input');
+            wtSlider.type = 'range';
+            wtSlider.min = '0.5';
+            wtSlider.max = '8';
+            wtSlider.step = '0.5';
+            wtSlider.value = layerObj.weight;
+            wtSlider.className = 'w-full accent-sky-500 h-1 bg-slate-800 rounded-lg cursor-pointer';
+            wtSlider.addEventListener('input', () => {
+              layerObj.weight = parseFloat(wtSlider.value);
+              wtLabel.textContent = `Weight ${layerObj.weight}px`;
+              refreshLayerStyles(layerObj);
+            });
+            wtWrap.appendChild(wtLabel);
+            wtWrap.appendChild(wtSlider);
+
+            const radWrap = document.createElement('div');
+            radWrap.className = 'flex flex-col gap-0.5';
+            const radLabel = document.createElement('span');
+            radLabel.textContent = `Point Radius ${layerObj.pointRadius}px`;
+            const radSlider = document.createElement('input');
+            radSlider.type = 'range';
+            radSlider.min = '2';
+            radSlider.max = '16';
+            radSlider.step = '1';
+            radSlider.value = layerObj.pointRadius;
+            radSlider.className = 'w-full accent-sky-500 h-1 bg-slate-800 rounded-lg cursor-pointer';
+            radSlider.addEventListener('input', () => {
+              layerObj.pointRadius = parseInt(radSlider.value, 10);
+              radLabel.textContent = `Point Radius ${layerObj.pointRadius}px`;
+              refreshLayerStyles(layerObj);
+            });
+            radWrap.appendChild(radLabel);
+            radWrap.appendChild(radSlider);
+
+            slidersGrid.appendChild(wtWrap);
+            slidersGrid.appendChild(radWrap);
+            advPanel.appendChild(slidersGrid);
+
+            const symBox = document.createElement('div');
+            symBox.className = 'p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-2';
+
+            const symHeader = document.createElement('div');
+            symHeader.className = 'flex items-center justify-between gap-2';
+            const symTitle = document.createElement('span');
+            symTitle.className = 'text-[10px] font-semibold uppercase tracking-wider text-slate-400';
+            symTitle.textContent = 'Symbology';
+
+            const modeSelect = document.createElement('select');
+            modeSelect.className = 'bg-slate-950 border border-slate-700 text-[11px] text-slate-200 rounded-md px-2 py-1 focus:outline-none focus:border-sky-500';
+            [
+              ['single', 'Single Symbol'],
+              ['categorical', 'Categorical'],
+              ['choropleth', 'Choropleth (Numeric)'],
+            ].forEach(([val, lbl]) => {
+              const opt = document.createElement('option');
+              opt.value = val;
+              opt.textContent = lbl;
+              if (layerObj.symbology.mode === val) opt.selected = true;
+              modeSelect.appendChild(opt);
+            });
+            modeSelect.addEventListener('change', () => {
+              layerObj.symbology.mode = modeSelect.value;
+              refreshLayerStyles(layerObj);
+              renderLayersList();
+            });
+
+            symHeader.appendChild(symTitle);
+            symHeader.appendChild(modeSelect);
+            symBox.appendChild(symHeader);
+
+            if (layerObj.symbology.mode !== 'single') {
+              const propRow = document.createElement('div');
+              propRow.className = 'grid grid-cols-1 gap-1.5';
+
+              const propSelect = document.createElement('select');
+              propSelect.className = 'w-full bg-slate-950 border border-slate-700 text-[11px] text-slate-200 rounded-md px-2 py-1 focus:outline-none focus:border-sky-500';
+              if (layerObj.propertyKeys.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'No properties available';
+                propSelect.appendChild(opt);
+              } else {
+                layerObj.propertyKeys.forEach((pk) => {
+                  const opt = document.createElement('option');
+                  opt.value = pk;
+                  opt.textContent = `Property: ${pk}`;
+                  if (layerObj.symbology.property === pk) opt.selected = true;
+                  propSelect.appendChild(opt);
+                });
+              }
+              propSelect.addEventListener('change', () => {
+                layerObj.symbology.property = propSelect.value;
+                refreshLayerStyles(layerObj);
+                renderLayersList();
+              });
+              propRow.appendChild(propSelect);
+
+              if (layerObj.symbology.mode === 'choropleth') {
+                const rampSelect = document.createElement('select');
+                rampSelect.className = 'w-full bg-slate-950 border border-slate-700 text-[11px] text-slate-200 rounded-md px-2 py-1 focus:outline-none focus:border-sky-500';
+                Object.entries(CHOROPLETH_RAMPS).forEach(([rk, rv]) => {
+                  const opt = document.createElement('option');
+                  opt.value = rk;
+                  opt.textContent = `Color Ramp: ${rv.label}`;
+                  if (layerObj.symbology.ramp === rk) opt.selected = true;
+                  rampSelect.appendChild(opt);
+                });
+                rampSelect.addEventListener('change', () => {
+                  layerObj.symbology.ramp = rampSelect.value;
+                  refreshLayerStyles(layerObj);
+                  renderLayersList();
+                });
+                propRow.appendChild(rampSelect);
+              }
+
+              symBox.appendChild(propRow);
+
+              if (layerObj.symbology.error) {
+                const errMsg = document.createElement('div');
+                errMsg.className = 'text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-md px-2 py-1';
+                errMsg.textContent = layerObj.symbology.error;
+                symBox.appendChild(errMsg);
+              } else if (layerObj.symbology.legend.length > 0) {
+                const legendEl = document.createElement('div');
+                legendEl.className = 'pt-1 space-y-1 max-h-32 overflow-y-auto';
+                layerObj.symbology.legend.forEach((item) => {
+                  const row = document.createElement('div');
+                  row.className = 'flex items-center gap-2 text-[10px] text-slate-300';
+                  const dot = document.createElement('span');
+                  dot.className = 'w-3 h-3 rounded-sm shrink-0 border border-white/20';
+                  dot.style.backgroundColor = item.color;
+                  const txt = document.createElement('span');
+                  txt.className = 'truncate font-mono';
+                  txt.textContent = item.label;
+                  row.appendChild(dot);
+                  row.appendChild(txt);
+                  legendEl.appendChild(row);
+                });
+                symBox.appendChild(legendEl);
+              }
+            }
+
+            advPanel.appendChild(symBox);
+            card.appendChild(advPanel);
+          }
 
           listEl.appendChild(card);
         });
       }
 
       // =========================================================================
-      // 8. FEATURE INSPECTOR RENDERING
+      // 8. FEATURE INSPECTOR RENDERING (WITH SQ M / SQ KM AREA & PERIMETER/LENGTH)
       // =========================================================================
       function renderFeatureInspector(layerObj, feature) {
         document.getElementById('inspector-empty').classList.add('hidden');
@@ -1159,7 +2331,7 @@
 
         document.getElementById('insp-geom-badge').textContent = geomType;
         document.getElementById('insp-layer-name').textContent = layerObj.name;
-        document.getElementById('insp-title').textContent = props.name || props.title || props.id || `${geomType} Feature`;
+        document.getElementById('insp-title').textContent = String(getFeatureDisplayName(feature));
 
         const metricsEl = document.getElementById('insp-metrics');
         metricsEl.innerHTML = '';
@@ -1177,7 +2349,7 @@
           right.className = 'flex items-center gap-1.5';
 
           const val = document.createElement('span');
-          val.className = 'font-mono text-slate-100';
+          val.className = 'font-mono text-slate-100 text-right';
           val.textContent = value;
           right.appendChild(val);
 
@@ -1199,18 +2371,34 @@
           if (metrics.kind === 'Point') {
             const coordStr = `${metrics.lat.toFixed(6)}, ${metrics.lng.toFixed(6)}`;
             addMetricRow('Coordinates', coordStr, coordStr);
+          } else if (metrics.kind === 'MultiPoint') {
+            addMetricRow('Point Count', `${metrics.count}`);
+            if (metrics.first) {
+              const coordStr = `${metrics.first[1].toFixed(6)}, ${metrics.first[0].toFixed(6)}`;
+              addMetricRow('First Point', coordStr, coordStr);
+            }
           } else if (metrics.kind === 'Line') {
             addMetricRow('Total Length', formatDistance(metrics.length));
+            addMetricRow('Vertices', `${metrics.vertices}`);
+            if (metrics.parts) addMetricRow('Segments / Parts', `${metrics.parts}`);
           } else if (metrics.kind === 'Polygon') {
             const sqM = metrics.area;
-            const sqFt = sqM * 10.7639104;
-            const acres = sqM / 4046.8564224;
+            const sqKm = sqM / 1_000_000;
             const hectares = sqM / 10000;
+            const acres = sqM / 4046.8564224;
             addMetricRow('Area (sq m)', `${sqM.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²`);
-            addMetricRow('Area (sq ft)', `${sqFt.toLocaleString(undefined, { maximumFractionDigits: 1 })} ft²`);
-            addMetricRow('Area (acres)', `${acres.toFixed(3)} ac`);
-            addMetricRow('Area (hectares)', `${hectares.toFixed(3)} ha`);
+            addMetricRow('Area (sq km)', `${sqKm.toFixed(4)} km²`);
+            addMetricRow('Area (ha / ac)', `${hectares.toFixed(3)} ha · ${acres.toFixed(3)} ac`);
             addMetricRow('Perimeter', formatDistance(metrics.perimeter));
+          } else if (metrics.kind === 'Collection') {
+            addMetricRow('Geometries', `${metrics.count}`);
+            if (metrics.area > 0) {
+              addMetricRow('Total Area (sq m)', `${metrics.area.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²`);
+              addMetricRow('Total Area (sq km)', `${(metrics.area / 1_000_000).toFixed(4)} km²`);
+            }
+            if (metrics.length > 0) {
+              addMetricRow('Total Length / Perim.', formatDistance(metrics.length));
+            }
           } else {
             addMetricRow('Geometry', geomType);
           }
@@ -1249,10 +2437,14 @@
       }
 
       // =========================================================================
-      // 9. ATTRIBUTE TABLE & LIVE SEARCH
+      // 9. ATTRIBUTE TABLE: SORTING, PROPERTY FILTERING, ZOOM & EXPORT FILTERED
       // =========================================================================
       const tableLayerSelect = document.getElementById('table-layer-select');
       const tableSearchInput = document.getElementById('table-search');
+      const filterPropSelect = document.getElementById('filter-prop-select');
+      const filterOpSelect = document.getElementById('filter-op-select');
+      const filterValInput = document.getElementById('filter-val-input');
+      const btnClearFilter = document.getElementById('btn-clear-filter');
 
       function syncTableLayerSelect() {
         tableLayerSelect.innerHTML = '';
@@ -1272,6 +2464,125 @@
         });
       }
 
+      function syncFilterPropertySelect() {
+        const prev = filterPropSelect.value;
+        filterPropSelect.innerHTML = '<option value="">Any property</option><option value="__geom__">Geometry Type</option>';
+        const layerObj = state.layers.find((l) => l.id === state.activeLayerId);
+        if (!layerObj) return;
+        layerObj.propertyKeys.forEach((k) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = k;
+          if (k === prev) opt.selected = true;
+          filterPropSelect.appendChild(opt);
+        });
+      }
+
+      function evaluateCondition(rawVal, op, targetStr) {
+        const strVal = rawVal === undefined || rawVal === null ? '' : String(rawVal);
+        const lowVal = strVal.toLowerCase();
+        const lowTarget = targetStr.toLowerCase();
+
+        if (op === 'contains') return lowVal.includes(lowTarget);
+        if (op === '==') return lowVal === lowTarget;
+        if (op === '!=') return lowVal !== lowTarget;
+
+        const numA = parseFloat(strVal.replace(/,/g, ''));
+        const numB = parseFloat(targetStr.replace(/,/g, ''));
+        if (!Number.isFinite(numA) || !Number.isFinite(numB)) return false;
+        if (op === '>') return numA > numB;
+        if (op === '>=') return numA >= numB;
+        if (op === '<') return numA < numB;
+        if (op === '<=') return numA <= numB;
+        return true;
+      }
+
+      function parseInlineExpression(query) {
+        const m = query.match(/^([a-zA-Z0-9_.\-\s]+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/);
+        if (!m) return null;
+        return { prop: m[1].trim(), op: m[2], val: m[3].trim().replace(/^["']|["']$/g, '') };
+      }
+
+      function getFilteredAndSortedRows(layerObj) {
+        const fProp = filterPropSelect.value;
+        const fOp = filterOpSelect.value;
+        const fVal = filterValInput.value.trim();
+        const rawSearch = tableSearchInput.value.trim();
+        const inlineExpr = rawSearch ? parseInlineExpression(rawSearch) : null;
+        const lowSearch = rawSearch.toLowerCase();
+
+        const hasFilter = Boolean(fVal || rawSearch);
+        btnClearFilter.classList.toggle('hidden', !hasFilter);
+
+        const rows = [];
+        for (let i = 0; i < layerObj.subLayers.length; i++) {
+          const subLayer = layerObj.subLayers[i];
+          const feature = subLayer.feature;
+          const props = feature?.properties || {};
+          const geomType = feature?.geometry?.type || '';
+
+          if (fVal) {
+            if (fProp === '__geom__') {
+              if (!evaluateCondition(geomType, fOp, fVal)) continue;
+            } else if (fProp) {
+              if (!evaluateCondition(props[fProp], fOp, fVal)) continue;
+            } else {
+              const anyMatch =
+                evaluateCondition(geomType, fOp, fVal) ||
+                Object.values(props).some((v) => evaluateCondition(v, fOp, fVal));
+              if (!anyMatch) continue;
+            }
+          }
+
+          if (rawSearch) {
+            if (inlineExpr) {
+              const matchedKey = Object.keys(props).find((k) => k.toLowerCase() === inlineExpr.prop.toLowerCase());
+              const targetVal = inlineExpr.prop.toLowerCase() === 'geometry' ? geomType : matchedKey ? props[matchedKey] : undefined;
+              if (!evaluateCondition(targetVal, inlineExpr.op, inlineExpr.val)) continue;
+            } else {
+              const matchGeom = geomType.toLowerCase().includes(lowSearch);
+              const matchProps = Object.values(props).some((val) =>
+                String(val ?? '').toLowerCase().includes(lowSearch)
+              );
+              if (!matchGeom && !matchProps) continue;
+            }
+          }
+
+          rows.push({ origIndex: i, subLayer, feature, props, geomType });
+        }
+
+        if (state.tableSort.key && state.tableSort.dir) {
+          const { key, dir } = state.tableSort;
+          const factor = dir === 'asc' ? 1 : -1;
+          rows.sort((a, b) => {
+            if (key === '__idx__') return (a.origIndex - b.origIndex) * factor;
+            const va = key === '__geom__' ? a.geomType : a.props[key];
+            const vb = key === '__geom__' ? b.geomType : b.props[key];
+            if (va === undefined || va === null) return 1;
+            if (vb === undefined || vb === null) return -1;
+            const na = typeof va === 'number' ? va : parseFloat(String(va).replace(/,/g, ''));
+            const nb = typeof vb === 'number' ? vb : parseFloat(String(vb).replace(/,/g, ''));
+            if (Number.isFinite(na) && Number.isFinite(nb) && String(va).trim() !== '' && String(vb).trim() !== '') {
+              return (na - nb) * factor;
+            }
+            return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: 'base' }) * factor;
+          });
+        }
+
+        return rows;
+      }
+
+      function toggleColumnSort(colKey) {
+        if (state.tableSort.key !== colKey) {
+          state.tableSort = { key: colKey, dir: 'asc' };
+        } else if (state.tableSort.dir === 'asc') {
+          state.tableSort = { key: colKey, dir: 'desc' };
+        } else {
+          state.tableSort = { key: null, dir: null };
+        }
+        renderAttributeTable();
+      }
+
       function renderAttributeTable() {
         const thead = document.getElementById('attr-table-head');
         const tbody = document.getElementById('attr-table-body');
@@ -1279,6 +2590,7 @@
 
         thead.innerHTML = '';
         tbody.innerHTML = '';
+        state.lastFilteredSubLayers = [];
 
         const layerObj = state.layers.find((l) => l.id === state.activeLayerId);
         if (!layerObj) {
@@ -1286,55 +2598,35 @@
           return;
         }
 
-        const keySet = new Set();
-        layerObj.subLayers.forEach((sl) => {
-          const props = sl.feature?.properties || {};
-          Object.keys(props).forEach((k) => keySet.add(k));
-        });
-        const keys = Array.from(keySet);
-
+        const keys = layerObj.propertyKeys;
         const headTr = document.createElement('tr');
-        const thIdx = document.createElement('th');
-        thIdx.className = 'px-3 py-2 font-semibold';
-        thIdx.textContent = '#';
-        headTr.appendChild(thIdx);
 
-        const thGeom = document.createElement('th');
-        thGeom.className = 'px-3 py-2 font-semibold';
-        thGeom.textContent = 'Geometry';
-        headTr.appendChild(thGeom);
-
-        keys.forEach((k) => {
+        const buildSortableTh = (label, colKey) => {
           const th = document.createElement('th');
-          th.className = 'px-3 py-2 font-semibold whitespace-nowrap';
-          th.textContent = k;
-          headTr.appendChild(th);
-        });
+          th.className = 'px-3 py-2 font-semibold whitespace-nowrap cursor-pointer hover:text-sky-300 select-none transition';
+          const indicator =
+            state.tableSort.key === colKey
+              ? state.tableSort.dir === 'asc'
+                ? ' ▲'
+                : ' ▼'
+              : '';
+          th.textContent = `${label}${indicator}`;
+          th.addEventListener('click', () => toggleColumnSort(colKey));
+          return th;
+        };
+
+        headTr.appendChild(buildSortableTh('#', '__idx__'));
+        headTr.appendChild(buildSortableTh('Geometry', '__geom__'));
+        keys.forEach((k) => headTr.appendChild(buildSortableTh(k, k)));
         thead.appendChild(headTr);
 
-        const query = tableSearchInput.value.trim().toLowerCase();
-        const MAX_TABLE_ROWS = 200;
-        let totalMatches = 0;
-        let renderedCount = 0;
+        const rows = getFilteredAndSortedRows(layerObj);
+        state.lastFilteredSubLayers = rows.map((r) => r.subLayer);
 
-        for (let index = 0; index < layerObj.subLayers.length; index++) {
-          const subLayer = layerObj.subLayers[index];
-          const feature = subLayer.feature;
-          const props = feature?.properties || {};
-          const geomType = feature?.geometry?.type || '';
+        const MAX_TABLE_ROWS = 250;
+        const slice = rows.slice(0, MAX_TABLE_ROWS);
 
-          if (query) {
-            const matchGeom = geomType.toLowerCase().includes(query);
-            const matchProps = Object.values(props).some((val) =>
-              String(val ?? '').toLowerCase().includes(query)
-            );
-            if (!matchGeom && !matchProps) continue;
-          }
-
-          totalMatches++;
-          if (renderedCount >= MAX_TABLE_ROWS) continue;
-          renderedCount++;
-
+        slice.forEach((row) => {
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-sky-500/10 cursor-pointer transition';
 
@@ -1342,52 +2634,111 @@
             if (!layerObj.visible) {
               layerObj.visible = true;
               layerObj.leafletLayer.addTo(map);
+              renderAdminSwitchers();
               renderLayersList();
             }
-            if (subLayer.getBounds) {
-              map.flyToBounds(subLayer.getBounds(), { padding: [60, 60], maxZoom: 16, duration: 0.7 });
-            } else if (subLayer.getLatLng) {
-              map.flyTo(subLayer.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.7 });
+            if (row.subLayer.getBounds) {
+              map.flyToBounds(row.subLayer.getBounds(), { padding: [60, 60], maxZoom: 16, duration: 0.7 });
+            } else if (row.subLayer.getLatLng) {
+              map.flyTo(row.subLayer.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.7 });
             }
-            selectFeature(layerObj, subLayer, true);
+            selectFeature(layerObj, row.subLayer, true);
           });
 
           const tdIdx = document.createElement('td');
           tdIdx.className = 'px-3 py-2 font-mono text-slate-500';
-          tdIdx.textContent = index + 1;
+          tdIdx.textContent = row.origIndex + 1;
           tr.appendChild(tdIdx);
 
           const tdGeom = document.createElement('td');
           tdGeom.className = 'px-3 py-2 text-sky-400 font-medium whitespace-nowrap';
-          tdGeom.textContent = geomType;
+          tdGeom.textContent = row.geomType;
           tr.appendChild(tdGeom);
 
           keys.forEach((k) => {
             const td = document.createElement('td');
             td.className = 'px-3 py-2 whitespace-nowrap max-w-[240px] truncate';
-            const val = props[k];
+            const val = row.props[k];
             td.textContent = val === undefined || val === null ? '—' : typeof val === 'object' ? JSON.stringify(val) : String(val);
             tr.appendChild(td);
           });
 
           tbody.appendChild(tr);
-        }
+        });
 
-        rowCountEl.textContent =
-          totalMatches > MAX_TABLE_ROWS
-            ? `Showing ${MAX_TABLE_ROWS} of ${totalMatches} rows`
-            : `${totalMatches} ${totalMatches === 1 ? 'row' : 'rows'}`;
+        const total = layerObj.subLayers.length;
+        if (rows.length > MAX_TABLE_ROWS) {
+          rowCountEl.textContent = `Showing ${MAX_TABLE_ROWS} of ${rows.length} matched (${total} total)`;
+        } else if (rows.length !== total) {
+          rowCountEl.textContent = `${rows.length} of ${total} rows (filtered)`;
+        } else {
+          rowCountEl.textContent = `${total} ${total === 1 ? 'row' : 'rows'}`;
+        }
       }
 
       tableLayerSelect.addEventListener('change', () => {
         state.activeLayerId = tableLayerSelect.value;
+        state.tableSort = { key: null, dir: null };
+        syncFilterPropertySelect();
         renderAttributeTable();
       });
 
       let tableSearchTimer = null;
-      tableSearchInput.addEventListener('input', () => {
+      const scheduleTableRender = () => {
         clearTimeout(tableSearchTimer);
-        tableSearchTimer = setTimeout(renderAttributeTable, 180);
+        tableSearchTimer = setTimeout(renderAttributeTable, 150);
+      };
+
+      tableSearchInput.addEventListener('input', scheduleTableRender);
+      filterPropSelect.addEventListener('change', renderAttributeTable);
+      filterOpSelect.addEventListener('change', renderAttributeTable);
+      filterValInput.addEventListener('input', scheduleTableRender);
+
+      btnClearFilter.addEventListener('click', () => {
+        filterPropSelect.value = '';
+        filterOpSelect.value = 'contains';
+        filterValInput.value = '';
+        tableSearchInput.value = '';
+        renderAttributeTable();
+      });
+
+      document.getElementById('btn-zoom-filtered').addEventListener('click', () => {
+        const layerObj = state.layers.find((l) => l.id === state.activeLayerId);
+        if (!layerObj || state.lastFilteredSubLayers.length === 0) {
+          showToast('No filtered features to zoom to.', 'warning');
+          return;
+        }
+        if (!layerObj.visible) {
+          layerObj.visible = true;
+          layerObj.leafletLayer.addTo(map);
+          renderAdminSwitchers();
+          renderLayersList();
+        }
+        const bounds = L.latLngBounds([]);
+        state.lastFilteredSubLayers.forEach((sl) => {
+          if (sl.getBounds) bounds.extend(sl.getBounds());
+          else if (sl.getLatLng) bounds.extend(sl.getLatLng());
+        });
+        if (bounds.isValid()) {
+          map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 16, duration: 0.7 });
+          showToast(`Zoomed to ${state.lastFilteredSubLayers.length} filtered feature(s)`, 'info');
+        }
+      });
+
+      document.getElementById('btn-export-filtered').addEventListener('click', () => {
+        const layerObj = state.layers.find((l) => l.id === state.activeLayerId);
+        if (!layerObj || state.lastFilteredSubLayers.length === 0) {
+          showToast('No filtered features to export.', 'warning');
+          return;
+        }
+        const fc = {
+          type: 'FeatureCollection',
+          features: state.lastFilteredSubLayers.map((sl) => sl.feature),
+        };
+        const safeName = `${layerObj.name.replace(/[^a-z0-9_-]/gi, '_')}_filtered.geojson`;
+        if (downloadGeoJSONFile(fc, safeName)) {
+          showToast(`Exported ${fc.features.length} filtered feature(s) to "${safeName}"`, 'success');
+        }
       });
 
       // =========================================================================
@@ -1425,7 +2776,7 @@
         return { lat, lng };
       }
 
-      function searchLocalFeatures(query, maxResults = 6) {
+      function searchLocalFeatures(query, maxResults = 8) {
         const q = query.toLowerCase();
         const matches = [];
         for (let i = 0; i < state.layers.length; i++) {
@@ -1434,7 +2785,7 @@
             const subLayer = layerObj.subLayers[j];
             const props = subLayer.feature?.properties || {};
             const geomType = subLayer.feature?.geometry?.type || '';
-            const primaryTitle = String(props.name || props.title || props.id || geomType || 'Feature');
+            const primaryTitle = String(getFeatureDisplayName(subLayer.feature));
 
             let matched = primaryTitle.toLowerCase().includes(q);
             if (!matched) {
@@ -1551,6 +2902,7 @@
               if (!m.layerObj.visible) {
                 m.layerObj.visible = true;
                 m.layerObj.leafletLayer.addTo(map);
+                renderAdminSwitchers();
                 renderLayersList();
               }
               if (m.subLayer.getBounds) {
@@ -1570,7 +2922,7 @@
           hasAny = true;
           const header = document.createElement('div');
           header.className = 'px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-slate-950/60';
-          header.textContent = 'Places on Map';
+          header.textContent = 'Places on Map (OSM Nominatim)';
           mapSearchResults.appendChild(header);
 
           placeMatches.forEach((p) => {
@@ -1692,7 +3044,7 @@
                 coordMatch: null,
                 localMatches,
                 placeMatches: [],
-                placeStatus: localMatches.length === 0 ? 'Place search timed out. Try again or enter lat, lng.' : null,
+                placeStatus: localMatches.length === 0 ? 'Place search unavailable. Try entering lat, lng.' : null,
               });
             }
           }, immediatePlaces ? 0 : 380);
@@ -1730,94 +3082,204 @@
       });
 
       // =========================================================================
-      // 10. DISTANCE MEASUREMENT TOOL
+      // 10. DISTANCE & AREA MEASUREMENT TOOL
       // =========================================================================
       const btnToggleMeasure = document.getElementById('btn-toggle-measure');
       const btnQuickMeasure = document.getElementById('btn-quick-measure');
+      const btnQuickArea = document.getElementById('btn-quick-area');
+      const btnModeDistance = document.getElementById('btn-mode-distance');
+      const btnModeArea = document.getElementById('btn-mode-area');
 
       function updateMeasureUI() {
         const mapEl = document.getElementById('map');
+        const isArea = state.measureMode === 'area';
+
+        btnModeDistance.className = !isArea
+          ? 'py-1.5 px-2 rounded-md text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 transition'
+          : 'py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent transition';
+
+        btnModeArea.className = isArea
+          ? 'py-1.5 px-2 rounded-md text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition'
+          : 'py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 border border-transparent transition';
+
+        document.getElementById('measure-mode-label').textContent = isArea ? 'Area (Polygon)' : 'Distance';
+        document.getElementById('measure-mode-label').className = isArea
+          ? 'text-emerald-300 font-sans font-medium'
+          : 'text-amber-300 font-sans font-medium';
+        document.getElementById('measure-total-label').textContent = isArea ? 'Perimeter:' : 'Total Distance:';
+        document.getElementById('row-measure-last-seg').classList.toggle('hidden', isArea);
+        document.getElementById('row-measure-area-sqm').classList.toggle('hidden', !isArea);
+        document.getElementById('row-measure-area-sqkm').classList.toggle('hidden', !isArea);
+        document.getElementById('row-measure-area-alt').classList.toggle('hidden', !isArea);
+
         if (state.measuring) {
           mapEl.classList.add('crosshair-cursor');
           btnToggleMeasure.textContent = 'Stop Measuring';
-          btnToggleMeasure.className = 'flex-1 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition';
-          btnQuickMeasure.classList.add('border-amber-400', 'text-amber-300', 'bg-amber-500/20');
+          btnToggleMeasure.className = isArea
+            ? 'flex-1 py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition'
+            : 'flex-1 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition';
+          btnQuickMeasure.classList.toggle('border-amber-400', !isArea);
+          btnQuickMeasure.classList.toggle('text-amber-300', !isArea);
+          btnQuickMeasure.classList.toggle('bg-amber-500/20', !isArea);
+          btnQuickArea.classList.toggle('border-emerald-400', isArea);
+          btnQuickArea.classList.toggle('text-emerald-300', isArea);
+          btnQuickArea.classList.toggle('bg-emerald-500/20', isArea);
         } else {
           mapEl.classList.remove('crosshair-cursor');
           btnToggleMeasure.textContent = 'Start Measuring';
           btnToggleMeasure.className = 'flex-1 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition';
           btnQuickMeasure.classList.remove('border-amber-400', 'text-amber-300', 'bg-amber-500/20');
+          btnQuickArea.classList.remove('border-emerald-400', 'text-emerald-300', 'bg-emerald-500/20');
         }
       }
 
-      function toggleMeasurement() {
-        state.measuring = !state.measuring;
+      function redrawMeasurement() {
+        state.measureLayerGroup.clearLayers();
+        state.measureShape = null;
+        state.measureAreaTooltip = null;
+
+        const pts = state.measurePoints;
+        const isArea = state.measureMode === 'area';
+        const strokeColor = isArea ? '#10b981' : '#f59e0b';
+
+        let totalDist = 0;
+        let lastSeg = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const d = pts[i - 1].distanceTo(pts[i]);
+          totalDist += d;
+          if (i === pts.length - 1) lastSeg = d;
+        }
+
+        let perimeter = totalDist;
+        let areaSqM = 0;
+        if (isArea && pts.length >= 3) {
+          perimeter += pts[pts.length - 1].distanceTo(pts[0]);
+          const ring = pts.map((p) => [p.lng, p.lat]);
+          ring.push([pts[0].lng, pts[0].lat]);
+          areaSqM = ringGeodesicArea(ring);
+        }
+
+        if (pts.length >= 2) {
+          if (isArea && pts.length >= 3) {
+            state.measureShape = L.polygon(pts, {
+              color: strokeColor,
+              weight: 2.5,
+              dashArray: '6, 5',
+              fillColor: '#10b981',
+              fillOpacity: 0.25,
+            }).addTo(state.measureLayerGroup);
+
+            const center = state.measureShape.getBounds().getCenter();
+            state.measureAreaTooltip = L.tooltip({
+              permanent: true,
+              direction: 'center',
+              className: 'area-tooltip',
+            })
+              .setLatLng(center)
+              .setContent(`${formatAreaCompact(areaSqM)}`)
+              .addTo(state.measureLayerGroup);
+          } else {
+            state.measureShape = L.polyline(pts, {
+              color: strokeColor,
+              weight: 2.5,
+              dashArray: '6, 6',
+            }).addTo(state.measureLayerGroup);
+          }
+        }
+
+        let runningDist = 0;
+        pts.forEach((pt, idx) => {
+          if (idx > 0) runningDist += pts[idx - 1].distanceTo(pt);
+          const vertex = L.circleMarker(pt, {
+            radius: 5,
+            color: strokeColor,
+            weight: 2,
+            fillColor: '#0f172a',
+            fillOpacity: 1,
+          }).addTo(state.measureLayerGroup);
+
+          if (!isArea) {
+            const labelText = idx === 0 ? 'Start' : formatDistance(runningDist);
+            vertex.bindTooltip(labelText, {
+              permanent: true,
+              direction: 'top',
+              offset: [0, -6],
+              className: 'measure-tooltip',
+            });
+          } else if (idx === 0) {
+            vertex.bindTooltip('V1', {
+              permanent: true,
+              direction: 'top',
+              offset: [0, -6],
+              className: 'area-tooltip',
+            });
+          }
+        });
+
+        document.getElementById('measure-vertices-count').textContent = pts.length;
+        document.getElementById('measure-last-seg').textContent = formatDistance(lastSeg);
+        document.getElementById('measure-total-dist').textContent = formatDistance(isArea ? perimeter : totalDist);
+        document.getElementById('measure-area-sqm').textContent = `${areaSqM.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²`;
+        document.getElementById('measure-area-sqkm').textContent = `${(areaSqM / 1_000_000).toFixed(4)} km²`;
+        document.getElementById('measure-area-alt').textContent = `${(areaSqM / 10000).toFixed(3)} ha · ${(areaSqM / 4046.8564224).toFixed(3)} ac`;
+      }
+
+      function setMeasureMode(mode) {
+        if (state.measureMode === mode) return;
+        state.measureMode = mode;
         updateMeasureUI();
+        redrawMeasurement();
+      }
+
+      function toggleMeasurement(preferredMode = null) {
+        if (preferredMode) {
+          if (state.measuring && state.measureMode === preferredMode) {
+            state.measuring = false;
+          } else {
+            state.measureMode = preferredMode;
+            state.measuring = true;
+          }
+        } else {
+          state.measuring = !state.measuring;
+        }
+        updateMeasureUI();
+        redrawMeasurement();
         if (state.measuring) {
-          showToast('Measurement mode active: tap map to place vertices.', 'info');
+          showToast(
+            state.measureMode === 'area'
+              ? 'Area mode active: tap 3+ points on the map to measure polygon area.'
+              : 'Distance mode active: tap map to place vertices.',
+            'info'
+          );
         }
       }
 
       function clearMeasurement() {
         state.measurePoints = [];
-        state.measureLayerGroup.clearLayers();
-        state.measurePolyline = null;
-        document.getElementById('measure-vertices-count').textContent = '0';
-        document.getElementById('measure-last-seg').textContent = '0 m';
-        document.getElementById('measure-total-dist').textContent = '0 m';
+        redrawMeasurement();
       }
 
       map.on('click', function (e) {
         if (!state.measuring) return;
-
-        const pt = e.latlng;
-        state.measurePoints.push(pt);
-
-        let totalDist = 0;
-        let lastSeg = 0;
-        for (let i = 1; i < state.measurePoints.length; i++) {
-          const d = state.measurePoints[i - 1].distanceTo(state.measurePoints[i]);
-          totalDist += d;
-          if (i === state.measurePoints.length - 1) lastSeg = d;
-        }
-
-        const vertex = L.circleMarker(pt, {
-          radius: 5,
-          color: '#f59e0b',
-          weight: 2,
-          fillColor: '#0f172a',
-          fillOpacity: 1,
-        }).addTo(state.measureLayerGroup);
-
-        const labelText = state.measurePoints.length === 1 ? 'Start' : formatDistance(totalDist);
-        vertex.bindTooltip(labelText, {
-          permanent: true,
-          direction: 'top',
-          offset: [0, -6],
-          className: 'measure-tooltip',
-        });
-
-        if (!state.measurePolyline) {
-          state.measurePolyline = L.polyline(state.measurePoints, {
-            color: '#f59e0b',
-            weight: 2.5,
-            dashArray: '6, 6',
-          }).addTo(state.measureLayerGroup);
-        } else {
-          state.measurePolyline.setLatLngs(state.measurePoints);
-        }
-
-        document.getElementById('measure-vertices-count').textContent = state.measurePoints.length;
-        document.getElementById('measure-last-seg').textContent = formatDistance(lastSeg);
-        document.getElementById('measure-total-dist').textContent = formatDistance(totalDist);
+        state.measurePoints.push(e.latlng);
+        redrawMeasurement();
       });
 
-      btnToggleMeasure.addEventListener('click', toggleMeasurement);
-      btnQuickMeasure.addEventListener('click', toggleMeasurement);
+      btnModeDistance.addEventListener('click', () => setMeasureMode('distance'));
+      btnModeArea.addEventListener('click', () => setMeasureMode('area'));
+      btnToggleMeasure.addEventListener('click', () => toggleMeasurement());
+      btnQuickMeasure.addEventListener('click', () => toggleMeasurement('distance'));
+      btnQuickArea.addEventListener('click', () => toggleMeasurement('area'));
       document.getElementById('btn-clear-measure').addEventListener('click', clearMeasurement);
+      document.getElementById('btn-undo-measure').addEventListener('click', () => {
+        if (state.measurePoints.length > 0) {
+          state.measurePoints.pop();
+          redrawMeasurement();
+        }
+      });
 
       // =========================================================================
-      // 11. FILE UPLOAD, DRAG & DROP, PASTE MODAL & SAMPLE DATA
+      // 11. FILE UPLOAD, DRAG & DROP, PASTE MODAL & BENGALURU KGIS/BBMP SAMPLE SUITE
       // =========================================================================
       function handleFiles(files) {
         Array.from(files).forEach((file) => {
@@ -1828,7 +3290,13 @@
               const cleanName = file.name.replace(/\.(geo)?json$/i, '');
               addGeoJSONLayer(parsed, cleanName);
             } catch (err) {
-              showToast(`Could not parse "${file.name}": Malformed JSON`, 'error');
+              showValidationAlert(
+                'Invalid JSON Syntax',
+                `Could not parse "${file.name}" as valid JSON.`,
+                [err.message || 'Unexpected token in JSON input.'],
+                'Check for trailing commas, truncated file downloads, or non-JSON content.'
+              );
+              showToast(`Malformed JSON in "${file.name}"`, 'error');
             }
           };
           reader.onerror = () => showToast(`Error reading "${file.name}"`, 'error');
@@ -1907,117 +3375,165 @@
             closePasteModal();
           }
         } catch (err) {
-          showToast('Malformed JSON: Please check your syntax.', 'error');
+          showValidationAlert(
+            'Invalid GeoJSON Syntax',
+            'The pasted text is not valid JSON.',
+            [err.message || 'SyntaxError while parsing JSON.'],
+            'Make sure quotes, brackets, and commas are properly balanced.'
+          );
         }
       });
 
-      const SAMPLE_BENGALURU_GEOJSON = {
-        type: 'FeatureCollection',
-        features: [
-          {
-            type: 'Feature',
-            properties: {
-              name: 'Cubbon Park',
-              category: 'Urban Park',
-              established: 1870,
-              district: 'Bengaluru Urban',
-              status: 'Protected Green Zone',
+      // Demo Karnataka / BBMP Administrative Hierarchy (approximate demo polygons for instant switcher testing)
+      const DEMO_ADMIN_DATASETS = {
+        bbmp_wards: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { WARD_NO: 111, WARD_NAME: 'Shanthala Nagar (Demo)', ZONE: 'East', TALUK: 'Bengaluru North', tax_index: 94 },
+              geometry: { type: 'Polygon', coordinates: [[[77.588, 12.981], [77.612, 12.981], [77.612, 12.966], [77.588, 12.966], [77.588, 12.981]]] },
             },
-            geometry: {
-              type: 'Polygon',
-              coordinates: [[
-                [77.5892, 12.9788],
-                [77.5968, 12.9794],
-                [77.5992, 12.9742],
-                [77.5945, 12.9712],
-                [77.5886, 12.9735],
-                [77.5892, 12.9788],
-              ]],
+            {
+              type: 'Feature',
+              properties: { WARD_NO: 80, WARD_NAME: 'Hoysala Nagar / Indiranagar (Demo)', ZONE: 'East', TALUK: 'Bengaluru East', tax_index: 88 },
+              geometry: { type: 'Polygon', coordinates: [[[77.628, 12.986], [77.652, 12.986], [77.652, 12.968], [77.628, 12.968], [77.628, 12.986]]] },
             },
-          },
-          {
-            type: 'Feature',
-            properties: {
-              name: 'Lalbagh Botanical Garden',
-              category: 'Botanical Garden',
-              established: 1760,
-              district: 'Bengaluru South',
-              famous_for: 'Glass House & Flower Shows',
+            {
+              type: 'Feature',
+              properties: { WARD_NO: 151, WARD_NAME: 'Koramangala (Demo)', ZONE: 'South', TALUK: 'Bengaluru South', tax_index: 91 },
+              geometry: { type: 'Polygon', coordinates: [[[77.610, 12.946], [77.638, 12.946], [77.638, 12.924], [77.610, 12.924], [77.610, 12.946]]] },
             },
-            geometry: {
-              type: 'Polygon',
-              coordinates: [[
-                [77.5812, 12.9535],
-                [77.5895, 12.9532],
-                [77.5904, 12.9462],
-                [77.5820, 12.9465],
-                [77.5812, 12.9535],
-              ]],
+            {
+              type: 'Feature',
+              properties: { WARD_NO: 153, WARD_NAME: 'Jayanagar (Demo)', ZONE: 'South', TALUK: 'Bengaluru South', tax_index: 86 },
+              geometry: { type: 'Polygon', coordinates: [[[77.572, 12.944], [77.600, 12.944], [77.600, 12.918], [77.572, 12.918], [77.572, 12.944]]] },
             },
-          },
-          {
-            type: 'Feature',
-            properties: {
-              name: 'Namma Metro Purple Line (Central Segment)',
-              category: 'Transit Corridor',
-              operator: 'BMRCL',
-              gauge: 'Standard Gauge (1435 mm)',
+          ],
+        },
+        bda_layouts: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { LAYOUT_NAME: 'HSR Layout Sector 1-7 (Demo)', AUTHORITY: 'BDA', STATUS: 'Approved', YEAR: 1985 },
+              geometry: { type: 'Polygon', coordinates: [[[77.624, 12.922], [77.656, 12.922], [77.656, 12.900], [77.624, 12.900], [77.624, 12.922]]] },
             },
-            geometry: {
-              type: 'LineString',
-              coordinates: [
-                [77.5713, 12.9756],
-                [77.5919, 12.9791],
-                [77.5975, 12.9809],
-                [77.6066, 12.9756],
-                [77.6170, 12.9730],
-                [77.6386, 12.9784],
-              ],
+            {
+              type: 'Feature',
+              properties: { LAYOUT_NAME: 'Arkavathy Layout (Demo)', AUTHORITY: 'BDA', STATUS: 'Approved', YEAR: 2004 },
+              geometry: { type: 'Polygon', coordinates: [[[77.612, 13.076], [77.648, 13.076], [77.648, 13.052], [77.612, 13.052], [77.612, 13.076]]] },
             },
-          },
-          {
-            type: 'Feature',
-            properties: {
-              name: 'Vidhana Soudha',
-              category: 'Landmark',
-              architecture: 'Neo-Dravidian',
-              completed: 1956,
+          ],
+        },
+        state: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { STATE_NAME: 'Karnataka (Demo Extent)', CODE: '29', DISTRICTS: 31 },
+              geometry: { type: 'Polygon', coordinates: [[[74.05, 18.45], [78.58, 18.45], [78.58, 11.58], [74.05, 11.58], [74.05, 18.45]]] },
             },
-            geometry: {
-              type: 'Point',
-              coordinates: [77.5912, 12.9796],
+          ],
+        },
+        district: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { DISTRICT_CODE: '20', DISTRICT_NAME: 'Bengaluru Urban (Demo)', TALUKS: 5, HOBLIS: 70 },
+              geometry: { type: 'Polygon', coordinates: [[[77.45, 13.16], [77.78, 13.16], [77.78, 12.78], [77.45, 12.78], [77.45, 13.16]]] },
             },
-          },
-          {
-            type: 'Feature',
-            properties: {
-              name: 'M. Chinnaswamy Stadium',
-              category: 'Sports Venue',
-              capacity: 40000,
-              sport: 'Cricket',
+          ],
+        },
+        taluk: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { TALUK_NAME: 'Bengaluru North (Demo)', DISTRICT: 'Bengaluru Urban', hoblis: 5 },
+              geometry: { type: 'Polygon', coordinates: [[[77.48, 13.06], [77.63, 13.06], [77.63, 12.96], [77.48, 12.96], [77.48, 13.06]]] },
             },
-            geometry: {
-              type: 'Point',
-              coordinates: [77.5996, 12.9788],
+            {
+              type: 'Feature',
+              properties: { TALUK_NAME: 'Bengaluru East (Demo)', DISTRICT: 'Bengaluru Urban', hoblis: 3 },
+              geometry: { type: 'Polygon', coordinates: [[[77.63, 13.06], [77.77, 13.06], [77.77, 12.92], [77.63, 12.92], [77.63, 13.06]]] },
             },
-          },
-          {
-            type: 'Feature',
-            properties: {
-              name: 'Indiranagar 100ft Road Hub',
-              category: 'Commercial Hub',
-              zone: 'Bengaluru East',
+            {
+              type: 'Feature',
+              properties: { TALUK_NAME: 'Bengaluru South (Demo)', DISTRICT: 'Bengaluru Urban', hoblis: 5 },
+              geometry: { type: 'Polygon', coordinates: [[[77.48, 12.96], [77.65, 12.96], [77.65, 12.83], [77.48, 12.83], [77.48, 12.96]]] },
             },
-            geometry: {
-              type: 'Point',
-              coordinates: [77.6408, 12.9784],
+          ],
+        },
+        hobli: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { HOBLI_NAME: 'KR Puram Hobli (Demo)', TALUK: 'Bengaluru East', villages: 48 },
+              geometry: { type: 'Polygon', coordinates: [[[77.66, 13.03], [77.74, 13.03], [77.74, 12.97], [77.66, 12.97], [77.66, 13.03]]] },
             },
-          },
-        ],
+            {
+              type: 'Feature',
+              properties: { HOBLI_NAME: 'Begur Hobli (Demo)', TALUK: 'Bengaluru South', villages: 39 },
+              geometry: { type: 'Polygon', coordinates: [[[77.59, 12.92], [77.67, 12.92], [77.67, 12.86], [77.59, 12.86], [77.59, 12.92]]] },
+            },
+          ],
+        },
+        village: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { VILLAGE_NAME: 'Mahadevapura (Demo)', HOBLI: 'KR Puram', TALUK: 'Bengaluru East', LGD_CODE: '613101' },
+              geometry: { type: 'Polygon', coordinates: [[[77.682, 13.002], [77.710, 13.002], [77.710, 12.982], [77.682, 12.982], [77.682, 13.002]]] },
+            },
+            {
+              type: 'Feature',
+              properties: { VILLAGE_NAME: 'Bellandur (Demo)', HOBLI: 'Varthur', TALUK: 'Bengaluru East', LGD_CODE: '613118' },
+              geometry: { type: 'Polygon', coordinates: [[[77.658, 12.942], [77.690, 12.942], [77.690, 12.918], [77.658, 12.918], [77.658, 12.942]]] },
+            },
+          ],
+        },
+        cadastral: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { SURVEY_NO: '45/1 (Demo)', VILLAGE: 'Mahadevapura', KHATA_TYPE: 'e-Khata A', LAND_USE: 'Converted Residential' },
+              geometry: { type: 'Polygon', coordinates: [[[77.6910, 12.9935], [77.6942, 12.9935], [77.6942, 12.9912], [77.6910, 12.9912], [77.6910, 12.9935]]] },
+            },
+            {
+              type: 'Feature',
+              properties: { SURVEY_NO: '45/2 (Demo)', VILLAGE: 'Mahadevapura', KHATA_TYPE: 'e-Khata A', LAND_USE: 'Commercial' },
+              geometry: { type: 'Polygon', coordinates: [[[77.6942, 12.9935], [77.6975, 12.9935], [77.6975, 12.9912], [77.6942, 12.9912], [77.6942, 12.9935]]] },
+            },
+            {
+              type: 'Feature',
+              properties: { SURVEY_NO: '46 (Demo)', VILLAGE: 'Mahadevapura', KHATA_TYPE: 'RTC Agricultural', LAND_USE: 'Wet Land' },
+              geometry: { type: 'Polygon', coordinates: [[[77.6910, 12.9912], [77.6975, 12.9912], [77.6975, 12.9888], [77.6910, 12.9888], [77.6910, 12.9912]]] },
+            },
+          ],
+        },
       };
 
       document.getElementById('btn-load-sample').addEventListener('click', () => {
-        addGeoJSONLayer(SAMPLE_BENGALURU_GEOJSON, 'Bengaluru Sample GIS');
+        ADMIN_SLOTS.forEach((slot) => {
+          const isDefault = slot.key === 'bbmp_wards';
+          addGeoJSONLayer(DEMO_ADMIN_DATASETS[slot.key], `${slot.label} (Demo)`, {
+            adminSlotKey: slot.key,
+            color: slot.color,
+            visible: isDefault,
+            fitBounds: isDefault,
+            skipSoloHide: true,
+            silent: true,
+          });
+        });
+        state.activeAdminSlot = 'bbmp_wards';
+        renderAdminSwitchers();
+        renderLayersList();
+        showToast('Loaded Bengaluru Demo Suite (BBMP Wards, District, Taluk, Hobli, Village, Cadastral)', 'success');
       });
 
       // =========================================================================
@@ -2076,6 +3592,9 @@
         btnExpandSidebar.classList.remove('hidden');
         setTimeout(() => map.invalidateSize(), 100);
       }
+
+      // Initial render of Karnataka / BBMP quick switchers
+      renderAdminSwitchers();
     })();
   </script>
 </body>

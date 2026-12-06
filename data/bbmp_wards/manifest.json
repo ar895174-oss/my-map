@@ -1,0 +1,798 @@
+[
+  {
+    "label": "Ward 000 - Unknown",
+    "file": "data/bbmp_wards/ward_000_Unknown.geojson"
+  },
+  {
+    "label": "Ward 001 - Kempegowda Ward",
+    "file": "data/bbmp_wards/ward_001_Kempegowda_Ward.geojson"
+  },
+  {
+    "label": "Ward 002 - Chowdeswari Ward",
+    "file": "data/bbmp_wards/ward_002_Chowdeswari_Ward.geojson"
+  },
+  {
+    "label": "Ward 003 - Atturu",
+    "file": "data/bbmp_wards/ward_003_Atturu.geojson"
+  },
+  {
+    "label": "Ward 004 - Yelahanka Satellite Town",
+    "file": "data/bbmp_wards/ward_004_Yelahanka_Satellite_Town.geojson"
+  },
+  {
+    "label": "Ward 005 - Jakkuru",
+    "file": "data/bbmp_wards/ward_005_Jakkuru.geojson"
+  },
+  {
+    "label": "Ward 006 - Thanisandra",
+    "file": "data/bbmp_wards/ward_006_Thanisandra.geojson"
+  },
+  {
+    "label": "Ward 007 - Byatarayanapura",
+    "file": "data/bbmp_wards/ward_007_Byatarayanapura.geojson"
+  },
+  {
+    "label": "Ward 008 - Kodigehalli",
+    "file": "data/bbmp_wards/ward_008_Kodigehalli.geojson"
+  },
+  {
+    "label": "Ward 009 - Vidyaranyapura",
+    "file": "data/bbmp_wards/ward_009_Vidyaranyapura.geojson"
+  },
+  {
+    "label": "Ward 010 - Dodda Bommasandra",
+    "file": "data/bbmp_wards/ward_010_Dodda_Bommasandra.geojson"
+  },
+  {
+    "label": "Ward 011 - Kuvempu Nagar",
+    "file": "data/bbmp_wards/ward_011_Kuvempu_Nagar.geojson"
+  },
+  {
+    "label": "Ward 012 - Shettihalli",
+    "file": "data/bbmp_wards/ward_012_Shettihalli.geojson"
+  },
+  {
+    "label": "Ward 013 - Mallasandra",
+    "file": "data/bbmp_wards/ward_013_Mallasandra.geojson"
+  },
+  {
+    "label": "Ward 014 - Bagalakunte",
+    "file": "data/bbmp_wards/ward_014_Bagalakunte.geojson"
+  },
+  {
+    "label": "Ward 015 - T Dasarahalli",
+    "file": "data/bbmp_wards/ward_015_T_Dasarahalli.geojson"
+  },
+  {
+    "label": "Ward 016 - Jalahalli",
+    "file": "data/bbmp_wards/ward_016_Jalahalli.geojson"
+  },
+  {
+    "label": "Ward 017 - J P Park",
+    "file": "data/bbmp_wards/ward_017_J_P_Park.geojson"
+  },
+  {
+    "label": "Ward 018 - Radhakrishna Temple Ward",
+    "file": "data/bbmp_wards/ward_018_Radhakrishna_Temple_Ward.geojson"
+  },
+  {
+    "label": "Ward 019 - Sanjaya Nagar",
+    "file": "data/bbmp_wards/ward_019_Sanjaya_Nagar.geojson"
+  },
+  {
+    "label": "Ward 020 - Ganga Nagar",
+    "file": "data/bbmp_wards/ward_020_Ganga_Nagar.geojson"
+  },
+  {
+    "label": "Ward 021 - Hebbala",
+    "file": "data/bbmp_wards/ward_021_Hebbala.geojson"
+  },
+  {
+    "label": "Ward 022 - Vishwanath Nagenahalli",
+    "file": "data/bbmp_wards/ward_022_Vishwanath_Nagenahalli.geojson"
+  },
+  {
+    "label": "Ward 023 - Nagavara",
+    "file": "data/bbmp_wards/ward_023_Nagavara.geojson"
+  },
+  {
+    "label": "Ward 024 - HBR Layout",
+    "file": "data/bbmp_wards/ward_024_HBR_Layout.geojson"
+  },
+  {
+    "label": "Ward 025 - Horamavu",
+    "file": "data/bbmp_wards/ward_025_Horamavu.geojson"
+  },
+  {
+    "label": "Ward 026 - Ramamurthy Nagar",
+    "file": "data/bbmp_wards/ward_026_Ramamurthy_Nagar.geojson"
+  },
+  {
+    "label": "Ward 027 - Banasavadi",
+    "file": "data/bbmp_wards/ward_027_Banasavadi.geojson"
+  },
+  {
+    "label": "Ward 028 - Kammanahalli",
+    "file": "data/bbmp_wards/ward_028_Kammanahalli.geojson"
+  },
+  {
+    "label": "Ward 029 - Kacharkanahalli",
+    "file": "data/bbmp_wards/ward_029_Kacharkanahalli.geojson"
+  },
+  {
+    "label": "Ward 030 - Kadugondanahalli",
+    "file": "data/bbmp_wards/ward_030_Kadugondanahalli.geojson"
+  },
+  {
+    "label": "Ward 031 - Kushal Nagar",
+    "file": "data/bbmp_wards/ward_031_Kushal_Nagar.geojson"
+  },
+  {
+    "label": "Ward 032 - Kaval Bairasandra",
+    "file": "data/bbmp_wards/ward_032_Kaval_Bairasandra.geojson"
+  },
+  {
+    "label": "Ward 033 - Manorayanapalya",
+    "file": "data/bbmp_wards/ward_033_Manorayanapalya.geojson"
+  },
+  {
+    "label": "Ward 034 - Gangenahalli",
+    "file": "data/bbmp_wards/ward_034_Gangenahalli.geojson"
+  },
+  {
+    "label": "Ward 035 - Aramane Nagara",
+    "file": "data/bbmp_wards/ward_035_Aramane_Nagara.geojson"
+  },
+  {
+    "label": "Ward 036 - Mattikere",
+    "file": "data/bbmp_wards/ward_036_Mattikere.geojson"
+  },
+  {
+    "label": "Ward 037 - Yeshwanthpura",
+    "file": "data/bbmp_wards/ward_037_Yeshwanthpura.geojson"
+  },
+  {
+    "label": "Ward 038 - HMT Ward",
+    "file": "data/bbmp_wards/ward_038_HMT_Ward.geojson"
+  },
+  {
+    "label": "Ward 039 - Chokkasandra",
+    "file": "data/bbmp_wards/ward_039_Chokkasandra.geojson"
+  },
+  {
+    "label": "Ward 040 - Dodda Bidarakallu",
+    "file": "data/bbmp_wards/ward_040_Dodda_Bidarakallu.geojson"
+  },
+  {
+    "label": "Ward 041 - Peenya Industrial Area",
+    "file": "data/bbmp_wards/ward_041_Peenya_Industrial_Area.geojson"
+  },
+  {
+    "label": "Ward 042 - Lakshmi Devi Nagara",
+    "file": "data/bbmp_wards/ward_042_Lakshmi_Devi_Nagara.geojson"
+  },
+  {
+    "label": "Ward 043 - Nandini Layout",
+    "file": "data/bbmp_wards/ward_043_Nandini_Layout.geojson"
+  },
+  {
+    "label": "Ward 044 - Marappana Palya",
+    "file": "data/bbmp_wards/ward_044_Marappana_Palya.geojson"
+  },
+  {
+    "label": "Ward 045 - Malleshwara",
+    "file": "data/bbmp_wards/ward_045_Malleshwara.geojson"
+  },
+  {
+    "label": "Ward 046 - Jayachamarajendra Nagar",
+    "file": "data/bbmp_wards/ward_046_Jayachamarajendra_Nagar.geojson"
+  },
+  {
+    "label": "Ward 047 - Devara Jeevanahalli",
+    "file": "data/bbmp_wards/ward_047_Devara_Jeevanahalli.geojson"
+  },
+  {
+    "label": "Ward 048 - Muneshwara Nagar",
+    "file": "data/bbmp_wards/ward_048_Muneshwara_Nagar.geojson"
+  },
+  {
+    "label": "Ward 049 - Lingarajapura",
+    "file": "data/bbmp_wards/ward_049_Lingarajapura.geojson"
+  },
+  {
+    "label": "Ward 050 - Benniganahalli",
+    "file": "data/bbmp_wards/ward_050_Benniganahalli.geojson"
+  },
+  {
+    "label": "Ward 051 - Vijnanapura",
+    "file": "data/bbmp_wards/ward_051_Vijnanapura.geojson"
+  },
+  {
+    "label": "Ward 052 - K R Pura",
+    "file": "data/bbmp_wards/ward_052_K_R_Pura.geojson"
+  },
+  {
+    "label": "Ward 053 - Basavanapura",
+    "file": "data/bbmp_wards/ward_053_Basavanapura.geojson"
+  },
+  {
+    "label": "Ward 054 - Hudi",
+    "file": "data/bbmp_wards/ward_054_Hudi.geojson"
+  },
+  {
+    "label": "Ward 055 - Devasandra",
+    "file": "data/bbmp_wards/ward_055_Devasandra.geojson"
+  },
+  {
+    "label": "Ward 056 - A Narayanapura",
+    "file": "data/bbmp_wards/ward_056_A_Narayanapura.geojson"
+  },
+  {
+    "label": "Ward 057 - C V Raman Nagar",
+    "file": "data/bbmp_wards/ward_057_C_V_Raman_Nagar.geojson"
+  },
+  {
+    "label": "Ward 058 - New Tippasandara",
+    "file": "data/bbmp_wards/ward_058_New_Tippasandara.geojson"
+  },
+  {
+    "label": "Ward 059 - Maruthi Seva Nagar",
+    "file": "data/bbmp_wards/ward_059_Maruthi_Seva_Nagar.geojson"
+  },
+  {
+    "label": "Ward 060 - Sagayarapura",
+    "file": "data/bbmp_wards/ward_060_Sagayarapura.geojson"
+  },
+  {
+    "label": "Ward 061 - S K Garden",
+    "file": "data/bbmp_wards/ward_061_S_K_Garden.geojson"
+  },
+  {
+    "label": "Ward 062 - Ramaswamy Palya",
+    "file": "data/bbmp_wards/ward_062_Ramaswamy_Palya.geojson"
+  },
+  {
+    "label": "Ward 063 - Jayamahal",
+    "file": "data/bbmp_wards/ward_063_Jayamahal.geojson"
+  },
+  {
+    "label": "Ward 064 - Rajamahal Guttahalli",
+    "file": "data/bbmp_wards/ward_064_Rajamahal_Guttahalli.geojson"
+  },
+  {
+    "label": "Ward 065 - Kadu Malleshwara Ward",
+    "file": "data/bbmp_wards/ward_065_Kadu_Malleshwara_Ward.geojson"
+  },
+  {
+    "label": "Ward 066 - Subramanya Nagar",
+    "file": "data/bbmp_wards/ward_066_Subramanya_Nagar.geojson"
+  },
+  {
+    "label": "Ward 067 - Nagapura",
+    "file": "data/bbmp_wards/ward_067_Nagapura.geojson"
+  },
+  {
+    "label": "Ward 068 - Mahalakshmipura",
+    "file": "data/bbmp_wards/ward_068_Mahalakshmipura.geojson"
+  },
+  {
+    "label": "Ward 069 - Laggere",
+    "file": "data/bbmp_wards/ward_069_Laggere.geojson"
+  },
+  {
+    "label": "Ward 070 - Rajagopal Nagar",
+    "file": "data/bbmp_wards/ward_070_Rajagopal_Nagar.geojson"
+  },
+  {
+    "label": "Ward 071 - Hegganahalli",
+    "file": "data/bbmp_wards/ward_071_Hegganahalli.geojson"
+  },
+  {
+    "label": "Ward 072 - Herohalli",
+    "file": "data/bbmp_wards/ward_072_Herohalli.geojson"
+  },
+  {
+    "label": "Ward 073 - Kottegepalya",
+    "file": "data/bbmp_wards/ward_073_Kottegepalya.geojson"
+  },
+  {
+    "label": "Ward 074 - Shakthi Ganapathi Nagar",
+    "file": "data/bbmp_wards/ward_074_Shakthi_Ganapathi_Nagar.geojson"
+  },
+  {
+    "label": "Ward 075 - Shankar Mutt",
+    "file": "data/bbmp_wards/ward_075_Shankar_Mutt.geojson"
+  },
+  {
+    "label": "Ward 076 - Gayithri Nagar",
+    "file": "data/bbmp_wards/ward_076_Gayithri_Nagar.geojson"
+  },
+  {
+    "label": "Ward 077 - Dattatreya Temple",
+    "file": "data/bbmp_wards/ward_077_Dattatreya_Temple.geojson"
+  },
+  {
+    "label": "Ward 078 - Pulikeshinagar",
+    "file": "data/bbmp_wards/ward_078_Pulikeshinagar.geojson"
+  },
+  {
+    "label": "Ward 079 - Sarvagna Nagar",
+    "file": "data/bbmp_wards/ward_079_Sarvagna_Nagar.geojson"
+  },
+  {
+    "label": "Ward 080 - Hoysala Nagar",
+    "file": "data/bbmp_wards/ward_080_Hoysala_Nagar.geojson"
+  },
+  {
+    "label": "Ward 081 - Vijnana Nagar",
+    "file": "data/bbmp_wards/ward_081_Vijnana_Nagar.geojson"
+  },
+  {
+    "label": "Ward 082 - Garudachar Palya",
+    "file": "data/bbmp_wards/ward_082_Garudachar_Palya.geojson"
+  },
+  {
+    "label": "Ward 083 - Kadugodi",
+    "file": "data/bbmp_wards/ward_083_Kadugodi.geojson"
+  },
+  {
+    "label": "Ward 084 - Hagadur",
+    "file": "data/bbmp_wards/ward_084_Hagadur.geojson"
+  },
+  {
+    "label": "Ward 085 - Dodda Nekkundi",
+    "file": "data/bbmp_wards/ward_085_Dodda_Nekkundi.geojson"
+  },
+  {
+    "label": "Ward 086 - Marathahalli",
+    "file": "data/bbmp_wards/ward_086_Marathahalli.geojson"
+  },
+  {
+    "label": "Ward 087 - HAL Airport",
+    "file": "data/bbmp_wards/ward_087_HAL_Airport.geojson"
+  },
+  {
+    "label": "Ward 088 - Jeevanbhima Nagar",
+    "file": "data/bbmp_wards/ward_088_Jeevanbhima_Nagar.geojson"
+  },
+  {
+    "label": "Ward 089 - Jogapalya",
+    "file": "data/bbmp_wards/ward_089_Jogapalya.geojson"
+  },
+  {
+    "label": "Ward 090 - Halsoor",
+    "file": "data/bbmp_wards/ward_090_Halsoor.geojson"
+  },
+  {
+    "label": "Ward 091 - Bharathi Nagar",
+    "file": "data/bbmp_wards/ward_091_Bharathi_Nagar.geojson"
+  },
+  {
+    "label": "Ward 092 - Shivaji Nagar",
+    "file": "data/bbmp_wards/ward_092_Shivaji_Nagar.geojson"
+  },
+  {
+    "label": "Ward 093 - Vasanth Nagar",
+    "file": "data/bbmp_wards/ward_093_Vasanth_Nagar.geojson"
+  },
+  {
+    "label": "Ward 094 - Gandhinagar",
+    "file": "data/bbmp_wards/ward_094_Gandhinagar.geojson"
+  },
+  {
+    "label": "Ward 095 - Subhash Nagar",
+    "file": "data/bbmp_wards/ward_095_Subhash_Nagar.geojson"
+  },
+  {
+    "label": "Ward 096 - Okalipura",
+    "file": "data/bbmp_wards/ward_096_Okalipura.geojson"
+  },
+  {
+    "label": "Ward 097 - Dayananda Nagar",
+    "file": "data/bbmp_wards/ward_097_Dayananda_Nagar.geojson"
+  },
+  {
+    "label": "Ward 098 - Prakash Nagar",
+    "file": "data/bbmp_wards/ward_098_Prakash_Nagar.geojson"
+  },
+  {
+    "label": "Ward 099 - Rajaji Nagar",
+    "file": "data/bbmp_wards/ward_099_Rajaji_Nagar.geojson"
+  },
+  {
+    "label": "Ward 100 - Basaveshwara Nagar",
+    "file": "data/bbmp_wards/ward_100_Basaveshwara_Nagar.geojson"
+  },
+  {
+    "label": "Ward 101 - Kamakshipalya",
+    "file": "data/bbmp_wards/ward_101_Kamakshipalya.geojson"
+  },
+  {
+    "label": "Ward 102 - Vrisabhavathi Nagar",
+    "file": "data/bbmp_wards/ward_102_Vrisabhavathi_Nagar.geojson"
+  },
+  {
+    "label": "Ward 103 - Kaveripura",
+    "file": "data/bbmp_wards/ward_103_Kaveripura.geojson"
+  },
+  {
+    "label": "Ward 104 - Govindaraja Nagar",
+    "file": "data/bbmp_wards/ward_104_Govindaraja_Nagar.geojson"
+  },
+  {
+    "label": "Ward 105 - Agrahara Dasarahalli",
+    "file": "data/bbmp_wards/ward_105_Agrahara_Dasarahalli.geojson"
+  },
+  {
+    "label": "Ward 106 - Dr Raj Kumar Ward",
+    "file": "data/bbmp_wards/ward_106_Dr_Raj_Kumar_Ward.geojson"
+  },
+  {
+    "label": "Ward 107 - Shivanagara",
+    "file": "data/bbmp_wards/ward_107_Shivanagara.geojson"
+  },
+  {
+    "label": "Ward 108 - Srirammandir",
+    "file": "data/bbmp_wards/ward_108_Srirammandir.geojson"
+  },
+  {
+    "label": "Ward 109 - Chickpete",
+    "file": "data/bbmp_wards/ward_109_Chickpete.geojson"
+  },
+  {
+    "label": "Ward 110 - Sampangiram Nagara",
+    "file": "data/bbmp_wards/ward_110_Sampangiram_Nagara.geojson"
+  },
+  {
+    "label": "Ward 111 - Shantala Nagar",
+    "file": "data/bbmp_wards/ward_111_Shantala_Nagar.geojson"
+  },
+  {
+    "label": "Ward 112 - Domlur",
+    "file": "data/bbmp_wards/ward_112_Domlur.geojson"
+  },
+  {
+    "label": "Ward 113 - Konena Agrahara",
+    "file": "data/bbmp_wards/ward_113_Konena_Agrahara.geojson"
+  },
+  {
+    "label": "Ward 114 - Agara",
+    "file": "data/bbmp_wards/ward_114_Agara.geojson"
+  },
+  {
+    "label": "Ward 115 - Vannarpet",
+    "file": "data/bbmp_wards/ward_115_Vannarpet.geojson"
+  },
+  {
+    "label": "Ward 116 - Nilasandra",
+    "file": "data/bbmp_wards/ward_116_Nilasandra.geojson"
+  },
+  {
+    "label": "Ward 117 - Shanthi Nagar",
+    "file": "data/bbmp_wards/ward_117_Shanthi_Nagar.geojson"
+  },
+  {
+    "label": "Ward 118 - Sudham Nagara",
+    "file": "data/bbmp_wards/ward_118_Sudham_Nagara.geojson"
+  },
+  {
+    "label": "Ward 119 - Dharmaraya Swamy Temple",
+    "file": "data/bbmp_wards/ward_119_Dharmaraya_Swamy_Temple.geojson"
+  },
+  {
+    "label": "Ward 120 - Cottonpete",
+    "file": "data/bbmp_wards/ward_120_Cottonpete.geojson"
+  },
+  {
+    "label": "Ward 121 - Binnipete",
+    "file": "data/bbmp_wards/ward_121_Binnipete.geojson"
+  },
+  {
+    "label": "Ward 122 - Kempapura Agrahara",
+    "file": "data/bbmp_wards/ward_122_Kempapura_Agrahara.geojson"
+  },
+  {
+    "label": "Ward 123 - Vijayanagar",
+    "file": "data/bbmp_wards/ward_123_Vijayanagar.geojson"
+  },
+  {
+    "label": "Ward 124 - Hosahalli",
+    "file": "data/bbmp_wards/ward_124_Hosahalli.geojson"
+  },
+  {
+    "label": "Ward 125 - Marenahalli",
+    "file": "data/bbmp_wards/ward_125_Marenahalli.geojson"
+  },
+  {
+    "label": "Ward 126 - Maruthi Mandir ward",
+    "file": "data/bbmp_wards/ward_126_Maruthi_Mandir_ward.geojson"
+  },
+  {
+    "label": "Ward 127 - Mudalapalya",
+    "file": "data/bbmp_wards/ward_127_Mudalapalya.geojson"
+  },
+  {
+    "label": "Ward 128 - Nagarabhavi",
+    "file": "data/bbmp_wards/ward_128_Nagarabhavi.geojson"
+  },
+  {
+    "label": "Ward 129 - Jnana Bharathi ward",
+    "file": "data/bbmp_wards/ward_129_Jnana_Bharathi_ward.geojson"
+  },
+  {
+    "label": "Ward 130 - Ullalu",
+    "file": "data/bbmp_wards/ward_130_Ullalu.geojson"
+  },
+  {
+    "label": "Ward 131 - Nayandahalli",
+    "file": "data/bbmp_wards/ward_131_Nayandahalli.geojson"
+  },
+  {
+    "label": "Ward 132 - Attiguppe",
+    "file": "data/bbmp_wards/ward_132_Attiguppe.geojson"
+  },
+  {
+    "label": "Ward 133 - Hampi Nagar",
+    "file": "data/bbmp_wards/ward_133_Hampi_Nagar.geojson"
+  },
+  {
+    "label": "Ward 134 - Bapuji Nagar",
+    "file": "data/bbmp_wards/ward_134_Bapuji_Nagar.geojson"
+  },
+  {
+    "label": "Ward 135 - Padarayanapura",
+    "file": "data/bbmp_wards/ward_135_Padarayanapura.geojson"
+  },
+  {
+    "label": "Ward 136 - Jagajivanaramnagar",
+    "file": "data/bbmp_wards/ward_136_Jagajivanaramnagar.geojson"
+  },
+  {
+    "label": "Ward 137 - Rayapuram",
+    "file": "data/bbmp_wards/ward_137_Rayapuram.geojson"
+  },
+  {
+    "label": "Ward 138 - Chalavadipalya",
+    "file": "data/bbmp_wards/ward_138_Chalavadipalya.geojson"
+  },
+  {
+    "label": "Ward 139 - K R Market",
+    "file": "data/bbmp_wards/ward_139_K_R_Market.geojson"
+  },
+  {
+    "label": "Ward 140 - Chamrajapet",
+    "file": "data/bbmp_wards/ward_140_Chamrajapet.geojson"
+  },
+  {
+    "label": "Ward 141 - Azad Nagar",
+    "file": "data/bbmp_wards/ward_141_Azad_Nagar.geojson"
+  },
+  {
+    "label": "Ward 142 - Sunkenahalli",
+    "file": "data/bbmp_wards/ward_142_Sunkenahalli.geojson"
+  },
+  {
+    "label": "Ward 143 - Vishveshwara Pura",
+    "file": "data/bbmp_wards/ward_143_Vishveshwara_Pura.geojson"
+  },
+  {
+    "label": "Ward 144 - Siddapura",
+    "file": "data/bbmp_wards/ward_144_Siddapura.geojson"
+  },
+  {
+    "label": "Ward 145 - Hombegowda Nagara",
+    "file": "data/bbmp_wards/ward_145_Hombegowda_Nagara.geojson"
+  },
+  {
+    "label": "Ward 146 - Lakkasandra",
+    "file": "data/bbmp_wards/ward_146_Lakkasandra.geojson"
+  },
+  {
+    "label": "Ward 147 - Adugodi",
+    "file": "data/bbmp_wards/ward_147_Adugodi.geojson"
+  },
+  {
+    "label": "Ward 148 - Ejipura",
+    "file": "data/bbmp_wards/ward_148_Ejipura.geojson"
+  },
+  {
+    "label": "Ward 149 - Varthur",
+    "file": "data/bbmp_wards/ward_149_Varthur.geojson"
+  },
+  {
+    "label": "Ward 150 - Belanduru",
+    "file": "data/bbmp_wards/ward_150_Belanduru.geojson"
+  },
+  {
+    "label": "Ward 151 - Koramangala",
+    "file": "data/bbmp_wards/ward_151_Koramangala.geojson"
+  },
+  {
+    "label": "Ward 152 - Suddagunte Palya",
+    "file": "data/bbmp_wards/ward_152_Suddagunte_Palya.geojson"
+  },
+  {
+    "label": "Ward 153 - Jayanagar",
+    "file": "data/bbmp_wards/ward_153_Jayanagar.geojson"
+  },
+  {
+    "label": "Ward 154 - Basavanagudi",
+    "file": "data/bbmp_wards/ward_154_Basavanagudi.geojson"
+  },
+  {
+    "label": "Ward 155 - Hanumanth Nagar",
+    "file": "data/bbmp_wards/ward_155_Hanumanth_Nagar.geojson"
+  },
+  {
+    "label": "Ward 156 - Srinagar",
+    "file": "data/bbmp_wards/ward_156_Srinagar.geojson"
+  },
+  {
+    "label": "Ward 157 - Gali Anjenaya Temple ward",
+    "file": "data/bbmp_wards/ward_157_Gali_Anjenaya_Temple_ward.geojson"
+  },
+  {
+    "label": "Ward 158 - Deepanjali Nagar",
+    "file": "data/bbmp_wards/ward_158_Deepanjali_Nagar.geojson"
+  },
+  {
+    "label": "Ward 159 - Kengeri",
+    "file": "data/bbmp_wards/ward_159_Kengeri.geojson"
+  },
+  {
+    "label": "Ward 160 - Rajarajeshwari Nagar",
+    "file": "data/bbmp_wards/ward_160_Rajarajeshwari_Nagar.geojson"
+  },
+  {
+    "label": "Ward 161 - Hosakerehalli",
+    "file": "data/bbmp_wards/ward_161_Hosakerehalli.geojson"
+  },
+  {
+    "label": "Ward 162 - Girinagar",
+    "file": "data/bbmp_wards/ward_162_Girinagar.geojson"
+  },
+  {
+    "label": "Ward 163 - Katriguppe",
+    "file": "data/bbmp_wards/ward_163_Katriguppe.geojson"
+  },
+  {
+    "label": "Ward 164 - Vidyapeeta ward",
+    "file": "data/bbmp_wards/ward_164_Vidyapeeta_ward.geojson"
+  },
+  {
+    "label": "Ward 165 - Ganesh Mandir ward",
+    "file": "data/bbmp_wards/ward_165_Ganesh_Mandir_ward.geojson"
+  },
+  {
+    "label": "Ward 166 - Karisandra",
+    "file": "data/bbmp_wards/ward_166_Karisandra.geojson"
+  },
+  {
+    "label": "Ward 167 - Yediyur",
+    "file": "data/bbmp_wards/ward_167_Yediyur.geojson"
+  },
+  {
+    "label": "Ward 168 - Pattabhiram Nagar",
+    "file": "data/bbmp_wards/ward_168_Pattabhiram_Nagar.geojson"
+  },
+  {
+    "label": "Ward 169 - Byrasandra",
+    "file": "data/bbmp_wards/ward_169_Byrasandra.geojson"
+  },
+  {
+    "label": "Ward 170 - Jayanagar East",
+    "file": "data/bbmp_wards/ward_170_Jayanagar_East.geojson"
+  },
+  {
+    "label": "Ward 171 - Gurappanapalya",
+    "file": "data/bbmp_wards/ward_171_Gurappanapalya.geojson"
+  },
+  {
+    "label": "Ward 172 - Madivala",
+    "file": "data/bbmp_wards/ward_172_Madivala.geojson"
+  },
+  {
+    "label": "Ward 173 - Jakkasandra",
+    "file": "data/bbmp_wards/ward_173_Jakkasandra.geojson"
+  },
+  {
+    "label": "Ward 174 - HSR Layout",
+    "file": "data/bbmp_wards/ward_174_HSR_Layout.geojson"
+  },
+  {
+    "label": "Ward 175 - Bommanahalli",
+    "file": "data/bbmp_wards/ward_175_Bommanahalli.geojson"
+  },
+  {
+    "label": "Ward 176 - BTM Layout",
+    "file": "data/bbmp_wards/ward_176_BTM_Layout.geojson"
+  },
+  {
+    "label": "Ward 177 - J P Nagar",
+    "file": "data/bbmp_wards/ward_177_J_P_Nagar.geojson"
+  },
+  {
+    "label": "Ward 178 - Sarakki",
+    "file": "data/bbmp_wards/ward_178_Sarakki.geojson"
+  },
+  {
+    "label": "Ward 179 - Shakambari Nagar",
+    "file": "data/bbmp_wards/ward_179_Shakambari_Nagar.geojson"
+  },
+  {
+    "label": "Ward 180 - Banashankari Temple ward",
+    "file": "data/bbmp_wards/ward_180_Banashankari_Temple_ward.geojson"
+  },
+  {
+    "label": "Ward 181 - Kumaraswamy Layout",
+    "file": "data/bbmp_wards/ward_181_Kumaraswamy_Layout.geojson"
+  },
+  {
+    "label": "Ward 182 - Padmanabha Nagar",
+    "file": "data/bbmp_wards/ward_182_Padmanabha_Nagar.geojson"
+  },
+  {
+    "label": "Ward 183 - Chikkalsandra",
+    "file": "data/bbmp_wards/ward_183_Chikkalsandra.geojson"
+  },
+  {
+    "label": "Ward 184 - Uttarahalli",
+    "file": "data/bbmp_wards/ward_184_Uttarahalli.geojson"
+  },
+  {
+    "label": "Ward 185 - Yelchenahalli",
+    "file": "data/bbmp_wards/ward_185_Yelchenahalli.geojson"
+  },
+  {
+    "label": "Ward 186 - Jaraganahalli",
+    "file": "data/bbmp_wards/ward_186_Jaraganahalli.geojson"
+  },
+  {
+    "label": "Ward 187 - Puttenahalli",
+    "file": "data/bbmp_wards/ward_187_Puttenahalli.geojson"
+  },
+  {
+    "label": "Ward 188 - Bilekhalli",
+    "file": "data/bbmp_wards/ward_188_Bilekhalli.geojson"
+  },
+  {
+    "label": "Ward 189 - Hongasandra",
+    "file": "data/bbmp_wards/ward_189_Hongasandra.geojson"
+  },
+  {
+    "label": "Ward 190 - Mangammanapalya",
+    "file": "data/bbmp_wards/ward_190_Mangammanapalya.geojson"
+  },
+  {
+    "label": "Ward 191 - Singasandra",
+    "file": "data/bbmp_wards/ward_191_Singasandra.geojson"
+  },
+  {
+    "label": "Ward 192 - Begur",
+    "file": "data/bbmp_wards/ward_192_Begur.geojson"
+  },
+  {
+    "label": "Ward 193 - Arakere",
+    "file": "data/bbmp_wards/ward_193_Arakere.geojson"
+  },
+  {
+    "label": "Ward 194 - Gottigere",
+    "file": "data/bbmp_wards/ward_194_Gottigere.geojson"
+  },
+  {
+    "label": "Ward 195 - Konanakunte",
+    "file": "data/bbmp_wards/ward_195_Konanakunte.geojson"
+  },
+  {
+    "label": "Ward 196 - Anjanapura",
+    "file": "data/bbmp_wards/ward_196_Anjanapura.geojson"
+  },
+  {
+    "label": "Ward 197 - Vasanthpura",
+    "file": "data/bbmp_wards/ward_197_Vasanthpura.geojson"
+  },
+  {
+    "label": "Ward 198 - Hemmigepura",
+    "file": "data/bbmp_wards/ward_198_Hemmigepura.geojson"
+  }
+]

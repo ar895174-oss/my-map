@@ -1,0 +1,22 @@
+[
+  {
+    "label": "Allotted BDA (123)",
+    "file": "data/bda_layouts/Allotted_BDA.geojson"
+  },
+  {
+    "label": "Allotted handed GBA (24)",
+    "file": "data/bda_layouts/Allotted_handed_GBA.geojson"
+  },
+  {
+    "label": "Approved layouts BDA (838)",
+    "file": "data/bda_layouts/Approved_layouts_BDA.geojson"
+  },
+  {
+    "label": "Approved layouts GBA (1750)",
+    "file": "data/bda_layouts/Approved_layouts_GBA.geojson"
+  },
+  {
+    "label": "BDA Boundary (4)",
+    "file": "data/bda_layouts/BDA_Boundary.geojson"
+  }
+]

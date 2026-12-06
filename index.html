@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoJSON Explorer — Leaflet GIS Workspace</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Leaflet 1.9.4 CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <style>
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #334155 #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Leaflet Dark UI Styling */
+    .leaflet-container {
+      background: #020617;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 0.75rem;
+    }
+    .leaflet-popup-close-button {
+      color: #94a3b8 !important;
+      padding: 6px 8px !important;
+    }
+    .leaflet-popup-close-button:hover {
+      color: #f8fafc !important;
+    }
+    .leaflet-control-layers {
+      background: rgba(15, 23, 42, 0.92) !important;
+      backdrop-filter: blur(8px);
+      border: 1px solid #334155 !important;
+      border-radius: 0.75rem !important;
+      color: #e2e8f0 !important;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+    .leaflet-control-layers-expanded {
+      padding: 10px 14px !important;
+    }
+    .leaflet-control-layers-separator {
+      border-top-color: #334155 !important;
+    }
+    .leaflet-bar {
+      border: 1px solid #334155 !important;
+      border-radius: 0.75rem !important;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+    .leaflet-bar a {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      color: #e2e8f0 !important;
+      border-bottom-color: #334155 !important;
+    }
+    .leaflet-bar a:hover {
+      background-color: #1e293b !important;
+      color: #38bdf8 !important;
+    }
+    .leaflet-control-scale-line {
+      background: rgba(15, 23, 42, 0.85) !important;
+      border-color: #64748b !important;
+      color: #e2e8f0 !important;
+      border-radius: 0 0 4px 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .leaflet-control-attribution {
+      background: rgba(15, 23, 42, 0.75) !important;
+      color: #94a3b8 !important;
+      font-size: 10px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
+    .measure-tooltip {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    .measure-tooltip::before {
+      border-top-color: #38bdf8;
+    }
+    .crosshair-cursor {
+      cursor: crosshair !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- Main Workspace Container -->
+  <div class="relative flex flex-1 min-h-0 w-full overflow-hidden">
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="z-30 flex flex-col w-[340px] max-w-[90vw] bg-slate-900/95 backdrop-blur-md border-r border-slate-800 transition-all duration-300 ease-in-out shrink-0 absolute md:relative inset-y-0 left-0 shadow-2xl md:shadow-none">
+      
+      <!-- Sidebar Header -->
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800 bg-slate-900">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-semibold tracking-tight text-slate-100 leading-tight">GeoJSON Explorer</h1>
+            <p class="text-[11px] text-slate-400">Leaflet 1.9.4 GIS Workspace</p>
+          </div>
+        </div>
+        <button id="btn-collapse-sidebar" title="Collapse Sidebar" class="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sidebar Navigation Tabs -->
+      <div class="grid grid-cols-3 p-1.5 gap-1 bg-slate-950/60 border-b border-slate-800">
+        <button data-tab="layers" class="tab-btn active-tab py-2 px-2 rounded-lg text-xs font-medium transition flex items-center justify-center gap-1.5 bg-slate-800 text-sky-400 shadow-sm">
+          <span>Layers</span>
+          <span id="layer-count-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500/20 text-sky-300 font-mono">0</span>
+        </button>
+        <button data-tab="inspector" class="tab-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition flex items-center justify-center gap-1.5">
+          <span>Inspector</span>
+        </button>
+        <button data-tab="tools" class="tab-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition flex items-center justify-center gap-1.5">
+          <span>Tools</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: LAYERS -->
+      <div id="tab-layers" class="tab-panel flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div class="p-3.5 border-b border-slate-800 space-y-2.5">
+          <label id="sidebar-dropzone" for="file-input" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-950/50 hover:bg-sky-500/5 cursor-pointer transition text-center">
+            <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span class="text-xs font-medium text-slate-200">Drop GeoJSON / JSON files</span>
+            <span class="text-[11px] text-slate-400">or tap to browse files</span>
+            <input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" multiple class="hidden" />
+          </label>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-open-paste" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              Paste GeoJSON
+            </button>
+            <button id="btn-load-sample" class="py-2 px-3 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-xs font-medium text-sky-300 transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Load Sample
+            </button>
+          </div>
+        </div>
+
+        <div id="layers-list" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+          <div id="empty-layers-state" class="text-center py-10 px-4">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <p class="text-xs font-medium text-slate-300">No layers loaded yet</p>
+            <p class="text-[11px] text-slate-500 mt-1">Upload a .geojson file, paste raw JSON, or tap "Load Sample" to explore Bengaluru data.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FEATURE INSPECTOR -->
+      <div id="tab-inspector" class="tab-panel hidden flex-1 flex flex-col min-h-0 overflow-y-auto p-4 space-y-4">
+        <div id="inspector-empty" class="text-center py-12 px-4">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+            </svg>
+          </div>
+          <p class="text-xs font-medium text-slate-300">No feature selected</p>
+          <p class="text-[11px] text-slate-500 mt-1">Tap any point, line, or polygon on the map—or select a row in the Attribute Table—to inspect its geometry and properties.</p>
+        </div>
+
+        <div id="inspector-content" class="hidden space-y-4 select-text">
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="insp-geom-badge" class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30">Point</span>
+                <span id="insp-layer-name" class="text-xs text-slate-400 truncate">Layer Name</span>
+              </div>
+              <h2 id="insp-title" class="text-sm font-semibold text-slate-100 mt-1.5 truncate">Feature</h2>
+            </div>
+            <button id="btn-clear-selection" title="Clear Selection" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Geometry Metrics</h3>
+            <div id="insp-metrics" class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 text-xs"></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Properties</h3>
+              <span id="insp-prop-count" class="text-[10px] font-mono text-slate-500">0 keys</span>
+            </div>
+            <div class="rounded-xl border border-slate-800 overflow-hidden bg-slate-950/70">
+              <table class="w-full text-left border-collapse text-xs">
+                <tbody id="insp-props-tbody" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TOOLS -->
+      <div id="tab-tools" class="tab-panel hidden flex-1 flex flex-col min-h-0 overflow-y-auto p-4 space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="text-xs font-semibold text-slate-100">Distance Measurement</h3>
+              <p class="text-[11px] text-slate-400">Tap map to drop vertices</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-toggle-measure" class="flex-1 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+              Start Measuring
+            </button>
+            <button id="btn-clear-measure" class="py-2 px-3 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-700 text-xs font-medium text-slate-300 transition">
+              Clear
+            </button>
+          </div>
+
+          <div id="measure-stats" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5 text-xs font-mono">
+            <div class="flex justify-between">
+              <span class="text-slate-400 font-sans">Vertices:</span>
+              <span id="measure-vertices-count" class="text-slate-200">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400 font-sans">Last Segment:</span>
+              <span id="measure-last-seg" class="text-slate-200">0 m</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-800 pt-1.5">
+              <span class="text-slate-300 font-sans font-medium">Total Distance:</span>
+              <span id="measure-total-dist" class="text-amber-400 font-semibold">0 m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+          <h3 class="text-xs font-semibold text-slate-100">Attribute Table</h3>
+          <p class="text-[11px] text-slate-400">Browse, search, and jump to features in the active layer.</p>
+          <button id="btn-tools-table" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Toggle Attribute Table
+          </button>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950/40 border border-slate-800/80 text-[11px] text-slate-400 space-y-1.5">
+          <div class="font-semibold text-slate-300">Rendering Engine</div>
+          <p>Canvas renderer (<code class="text-sky-400 font-mono">L.canvas</code>) enabled with <code class="text-sky-400 font-mono">preferCanvas: true</code> for smooth performance on mobile and large GeoJSON files.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Map & Bottom Drawer Column -->
+    <main class="relative flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+
+      <!-- Floating Top-Left Quick Controls + Google Maps–Style Search Bar -->
+      <div class="absolute top-3 left-3 right-14 z-20 flex flex-wrap items-start gap-2 pointer-events-none">
+        <button id="btn-expand-sidebar" title="Open Sidebar" class="pointer-events-auto hidden p-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-slate-200 shadow-lg transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Floating Map Search Bar -->
+        <div id="map-search-container" class="pointer-events-auto relative flex-1 min-w-[180px] max-w-md">
+          <div class="flex items-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 focus-within:border-sky-500 shadow-lg transition overflow-hidden">
+            <span class="pl-3 pr-2 text-slate-400 shrink-0">
+              <svg id="map-search-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <svg id="map-search-spinner" class="w-4 h-4 text-sky-400 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+            </span>
+            <input
+              id="map-search-input"
+              type="search"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Search places, features, or lat, lng..."
+              class="w-full py-2.5 pr-2 bg-transparent text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none select-text"
+            />
+            <button id="map-search-clear" title="Clear Search" class="hidden p-2 mr-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Search Results Dropdown -->
+          <div id="map-search-results" class="hidden mt-1.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl overflow-hidden max-h-[60vh] overflow-y-auto divide-y divide-slate-800"></div>
+        </div>
+
+        <button id="btn-quick-measure" title="Toggle Distance Measurement" class="pointer-events-auto p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-slate-200 shadow-lg transition flex items-center gap-1.5 shrink-0">
+          <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <span class="hidden md:inline">Measure</span>
+        </button>
+
+        <button id="btn-quick-table" title="Toggle Attribute Table" class="pointer-events-auto p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-slate-200 shadow-lg transition flex items-center gap-1.5 shrink-0">
+          <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden md:inline">Table</span>
+        </button>
+      </div>
+
+      <!-- Full-Bleed Leaflet Map -->
+      <div class="relative flex-1 w-full min-h-0">
+        <div id="map" class="w-full h-full z-10"></div>
+
+        <!-- Floating Bottom-Right HUD Pill -->
+        <div id="hud-pill" class="absolute bottom-7 right-3 z-20 px-3 py-1.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700/80 shadow-xl flex items-center gap-3 text-[11px] font-mono text-slate-200 pointer-events-none">
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500">LAT</span>
+            <span id="hud-lat">12.971600</span>
+          </div>
+          <span class="text-slate-700">|</span>
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500">LNG</span>
+            <span id="hud-lng">77.594600</span>
+          </div>
+          <span class="text-slate-700">|</span>
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500">Z</span>
+            <span id="hud-zoom" class="text-sky-400 font-semibold">11</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Bottom Drawer: Attribute Table -->
+      <section id="attribute-drawer" class="hidden z-20 h-[280px] bg-slate-900 border-t border-slate-800 flex flex-col shrink-0 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-800 bg-slate-950/60">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Attribute Table</h2>
+            <select id="table-layer-select" class="bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-sky-500">
+              <option value="">No layers</option>
+            </select>
+            <span id="table-row-count" class="text-[11px] font-mono text-slate-400">0 rows</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input id="table-search" type="text" placeholder="Search properties..." class="pl-8 pr-3 py-1.5 w-48 sm:w-64 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500" />
+            </div>
+            <button id="btn-close-table" title="Close Attribute Table" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="attr-table-head" class="sticky top-0 bg-slate-900 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800 z-10"></thead>
+            <tbody id="attr-table-body" class="divide-y divide-slate-800/70 text-slate-300"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Full-Viewport Drag & Drop Overlay -->
+  <div id="global-drop-overlay" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center pointer-events-none">
+    <div class="p-8 rounded-2xl border-2 border-dashed border-sky-400 bg-slate-900/90 text-center shadow-2xl max-w-sm">
+      <svg class="w-12 h-12 text-sky-400 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+      </svg>
+      <p class="text-base font-semibold text-slate-100">Drop GeoJSON files anywhere</p>
+      <p class="text-xs text-slate-400 mt-1">Supports .geojson and .json FeatureCollections, Features, or Geometries</p>
+    </div>
+  </div>
+
+  <!-- Paste GeoJSON Modal -->
+  <div id="paste-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+        <h2 class="text-sm font-semibold text-slate-100">Paste Raw GeoJSON</h2>
+        <button id="btn-close-paste" class="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div>
+          <label for="paste-layer-name" class="block text-xs font-medium text-slate-300 mb-1">Layer Name</label>
+          <input id="paste-layer-name" type="text" placeholder="e.g. Custom Sites" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label for="paste-geojson-text" class="block text-xs font-medium text-slate-300 mb-1">GeoJSON Payload</label>
+          <textarea id="paste-geojson-text" rows="9" placeholder='{"type": "FeatureCollection", "features": [...]}' class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500 resize-y"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-slate-800 bg-slate-950/50">
+        <button id="btn-cancel-paste" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition">Cancel</button>
+        <button id="btn-submit-paste" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white transition">Add to Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Leaflet 1.9.4 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE & CONSTANTS
+      // =========================================================================
+      const ACCENT_PALETTE = [
+        '#38bdf8',
+        '#f43f5e',
+        '#10b981',
+        '#f59e0b',
+        '#a855f7',
+        '#ec4899',
+        '#14b8a6',
+        '#fb923c',
+      ];
+
+      let colorCursor = 0;
+      let layerIdCounter = 1;
+
+      const state = {
+        layers: [],
+        activeLayerId: null,
+        selected: null,
+        measuring: false,
+        measurePoints: [],
+        measureLayerGroup: null,
+        measurePolyline: null,
+        searchMarker: null,
+        searchCache: new Map(),
+      };
+
+      // =========================================================================
+      // 2. LEAFLET 1.9.4 MAP INITIALIZATION (100% Free, No API Key Basemaps)
+      // =========================================================================
+      const canvasRenderer = L.canvas({ padding: 0.5, tolerance: 5 });
+
+      const map = L.map('map', {
+        center: [12.9716, 77.5946],
+        zoom: 11,
+        preferCanvas: true,
+        renderer: canvasRenderer,
+        zoomControl: false,
+      });
+
+      L.control.zoom({ position: 'topright' }).addTo(map);
+      L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
+
+      const basemaps = {
+        'Street Map (OSM)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19,
+        }),
+        'Satellite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+          maxZoom: 19,
+        }),
+        'Dark Gray (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+          maxZoom: 16,
+        }),
+        'World Streets (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19,
+        }),
+      };
+
+      basemaps['Street Map (OSM)'].addTo(map);
+      L.control.layers(basemaps, null, { position: 'topright' }).addTo(map);
+
+      state.measureLayerGroup = L.layerGroup().addTo(map);
+
+      const hudLat = document.getElementById('hud-lat');
+      const hudLng = document.getElementById('hud-lng');
+      const hudZoom = document.getElementById('hud-zoom');
+
+      map.on('mousemove', function (e) {
+        hudLat.textContent = e.latlng.lat.toFixed(6);
+        hudLng.textContent = e.latlng.lng.toFixed(6);
+      });
+
+      map.on('zoomend', function () {
+        hudZoom.textContent = map.getZoom();
+      });
+
+      // =========================================================================
+      // 3. TOAST NOTIFICATIONS
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-slate-900 border-sky-500/50 text-slate-100',
+          success: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+          error: 'bg-slate-900 border-rose-500/60 text-rose-200',
+        };
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3600);
+      }
+
+      // =========================================================================
+      // 4. GEOJSON VALIDATION & GEOMETRY METRICS
+      // =========================================================================
+      const VALID_GEOJSON_TYPES = new Set([
+        'FeatureCollection',
+        'Feature',
+        'Point',
+        'MultiPoint',
+        'LineString',
+        'MultiLineString',
+        'Polygon',
+        'MultiPolygon',
+        'GeometryCollection',
+      ]);
+
+      function validateGeoJSON(obj) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+          throw new Error('Root must be a valid GeoJSON object.');
+        }
+        if (!VALID_GEOJSON_TYPES.has(obj.type)) {
+          throw new Error(`Invalid GeoJSON type: "${obj.type || 'undefined'}".`);
+        }
+        if (obj.type === 'FeatureCollection' && !Array.isArray(obj.features)) {
+          throw new Error('FeatureCollection must have a "features" array.');
+        }
+        return true;
+      }
+
+      function formatDistance(meters) {
+        if (meters >= 1000) {
+          return `${(meters / 1000).toFixed(3)} km (${meters.toFixed(1)} m)`;
+        }
+        return `${meters.toFixed(2)} m`;
+      }
+
+      function computeLineLength(coords) {
+        let total = 0;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const p1 = L.latLng(coords[i][1], coords[i][0]);
+          const p2 = L.latLng(coords[i + 1][1], coords[i + 1][0]);
+          total += p1.distanceTo(p2);
+        }
+        return total;
+      }
+
+      function ringGeodesicArea(ring) {
+        if (!ring || ring.length < 3) return 0;
+        const R = 6378137;
+        const rad = Math.PI / 180;
+        let area = 0;
+        const len = ring.length;
+        for (let i = 0; i < len; i++) {
+          const p1 = ring[i];
+          const p2 = ring[(i + 1) % len];
+          area += (p2[0] * rad - p1[0] * rad) * (2 + Math.sin(p1[1] * rad) + Math.sin(p2[1] * rad));
+        }
+        return Math.abs((area * R * R) / 2);
+      }
+
+      function computePolygonMetrics(rings) {
+        let area = 0;
+        let perimeter = 0;
+        rings.forEach((ring, idx) => {
+          const a = ringGeodesicArea(ring);
+          area += idx === 0 ? a : -a;
+          perimeter += computeLineLength(ring);
+        });
+        return { area: Math.max(0, area), perimeter };
+      }
+
+      function computeGeometryMetrics(geometry) {
+        if (!geometry) return null;
+        const type = geometry.type;
+        const coords = geometry.coordinates;
+
+        if (type === 'Point') {
+          return { kind: 'Point', lat: coords[1], lng: coords[0] };
+        }
+        if (type === 'MultiPoint') {
+          return { kind: 'MultiPoint', count: coords.length, first: coords[0] };
+        }
+        if (type === 'LineString') {
+          return { kind: 'Line', length: computeLineLength(coords) };
+        }
+        if (type === 'MultiLineString') {
+          const length = coords.reduce((sum, line) => sum + computeLineLength(line), 0);
+          return { kind: 'Line', length };
+        }
+        if (type === 'Polygon') {
+          const m = computePolygonMetrics(coords);
+          return { kind: 'Polygon', area: m.area, perimeter: m.perimeter };
+        }
+        if (type === 'MultiPolygon') {
+          let area = 0;
+          let perimeter = 0;
+          coords.forEach((poly) => {
+            const m = computePolygonMetrics(poly);
+            area += m.area;
+            perimeter += m.perimeter;
+          });
+          return { kind: 'Polygon', area, perimeter };
+        }
+        return { kind: 'Other', type };
+      }
+
+      function copyToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied: ${text}`, 'success');
+        } catch (err) {
+          showToast('Failed to copy to clipboard.', 'error');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // =========================================================================
+      // 5. SAFE DOM POPUP BUILDER
+      // =========================================================================
+      function buildSafePopupElement(feature, layerName) {
+        const container = document.createElement('div');
+        container.className = 'min-w-[180px] max-w-[260px] text-xs space-y-2';
+
+        const header = document.createElement('div');
+        header.className = 'border-b border-slate-700 pb-1.5 flex items-center justify-between gap-2';
+
+        const title = document.createElement('strong');
+        title.className = 'text-sky-400 font-semibold truncate';
+        const props = feature.properties || {};
+        title.textContent = props.name || props.title || props.id || feature.geometry?.type || 'Feature';
+
+        const badge = document.createElement('span');
+        badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0';
+        badge.textContent = feature.geometry?.type || 'Geo';
+
+        header.appendChild(title);
+        header.appendChild(badge);
+        container.appendChild(header);
+
+        const entries = Object.entries(props);
+        if (entries.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'text-slate-400 italic';
+          empty.textContent = 'No properties';
+          container.appendChild(empty);
+        } else {
+          const list = document.createElement('div');
+          list.className = 'space-y-1 max-h-40 overflow-y-auto pr-1';
+          entries.slice(0, 8).forEach(([k, v]) => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between gap-3';
+
+            const keyEl = document.createElement('span');
+            keyEl.className = 'text-slate-400 shrink-0';
+            keyEl.textContent = k;
+
+            const valEl = document.createElement('span');
+            valEl.className = 'text-slate-100 font-mono text-right truncate';
+            valEl.textContent = typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v);
+
+            row.appendChild(keyEl);
+            row.appendChild(valEl);
+            list.appendChild(row);
+          });
+          if (entries.length > 8) {
+            const more = document.createElement('div');
+            more.className = 'text-[10px] text-sky-400 pt-1';
+            more.textContent = `+ ${entries.length - 8} more in Feature Inspector`;
+            list.appendChild(more);
+          }
+          container.appendChild(list);
+        }
+
+        const footer = document.createElement('div');
+        footer.className = 'text-[10px] text-slate-500 pt-1 border-t border-slate-800 truncate';
+        footer.textContent = `Layer: ${layerName}`;
+        container.appendChild(footer);
+
+        return container;
+      }
+
+      // =========================================================================
+      // 6. LAYER CREATION & MANAGEMENT
+      // =========================================================================
+      function getLayerStyle(layerObj) {
+        return {
+          color: layerObj.color,
+          weight: layerObj.weight,
+          opacity: 0.95,
+          fillColor: layerObj.color,
+          fillOpacity: layerObj.fillOpacity,
+        };
+      }
+
+      function applyHighlightStyle(subLayer) {
+        if (subLayer.setStyle) {
+          subLayer.setStyle({
+            color: '#ffffff',
+            weight: 4,
+            opacity: 1,
+            fillOpacity: 0.75,
+          });
+        }
+        if (subLayer.bringToFront) {
+          subLayer.bringToFront();
+        }
+      }
+
+      function applySelectedStyle(subLayer) {
+        if (subLayer.setStyle) {
+          subLayer.setStyle({
+            color: '#facc15',
+            weight: 4,
+            opacity: 1,
+            fillOpacity: 0.65,
+          });
+        }
+        if (subLayer.bringToFront) {
+          subLayer.bringToFront();
+        }
+      }
+
+      function clearSelection() {
+        if (state.selected) {
+          const { layerObj, subLayer } = state.selected;
+          if (layerObj.leafletLayer && subLayer) {
+            layerObj.leafletLayer.resetStyle(subLayer);
+          }
+          state.selected = null;
+        }
+        document.getElementById('inspector-content').classList.add('hidden');
+        document.getElementById('inspector-empty').classList.remove('hidden');
+      }
+
+      function selectFeature(layerObj, subLayer, openPopupFlag = false) {
+        if (state.selected && state.selected.subLayer !== subLayer) {
+          const prev = state.selected;
+          if (prev.layerObj.leafletLayer && prev.subLayer) {
+            prev.layerObj.leafletLayer.resetStyle(prev.subLayer);
+          }
+        }
+
+        state.selected = { layerObj, subLayer };
+        applySelectedStyle(subLayer);
+
+        if (openPopupFlag && subLayer.openPopup) {
+          subLayer.openPopup();
+        }
+
+        renderFeatureInspector(layerObj, subLayer.feature);
+        switchTab('inspector');
+      }
+
+      function addGeoJSONLayer(geojsonData, name) {
+        try {
+          validateGeoJSON(geojsonData);
+        } catch (err) {
+          showToast(`Invalid GeoJSON: ${err.message}`, 'error');
+          return null;
+        }
+
+        const color = ACCENT_PALETTE[colorCursor % ACCENT_PALETTE.length];
+        colorCursor++;
+
+        const layerObj = {
+          id: `layer-${layerIdCounter++}`,
+          name: name || `Layer ${layerIdCounter - 1}`,
+          color,
+          fillOpacity: 0.35,
+          weight: 2.5,
+          visible: true,
+          featureCount: 0,
+          geomTypes: new Set(),
+          leafletLayer: null,
+          subLayers: [],
+        };
+
+        const geoJsonLayer = L.geoJSON(geojsonData, {
+          renderer: canvasRenderer,
+          style: function () {
+            return getLayerStyle(layerObj);
+          },
+          pointToLayer: function (feature, latlng) {
+            return L.circleMarker(latlng, {
+              renderer: canvasRenderer,
+              radius: 7,
+              color: '#ffffff',
+              weight: 2,
+              opacity: 1,
+              fillColor: layerObj.color,
+              fillOpacity: Math.min(1, layerObj.fillOpacity + 0.45),
+            });
+          },
+          onEachFeature: function (feature, subLayer) {
+            layerObj.featureCount++;
+            if (feature.geometry && feature.geometry.type) {
+              layerObj.geomTypes.add(feature.geometry.type);
+            }
+            layerObj.subLayers.push(subLayer);
+
+            subLayer.bindPopup(() => buildSafePopupElement(feature, layerObj.name), {
+              maxWidth: 280,
+            });
+
+            subLayer.on('mouseover', function () {
+              if (state.measuring) return;
+              applyHighlightStyle(subLayer);
+            });
+
+            subLayer.on('mouseout', function () {
+              if (state.selected && state.selected.subLayer === subLayer) {
+                applySelectedStyle(subLayer);
+              } else {
+                geoJsonLayer.resetStyle(subLayer);
+              }
+            });
+
+            subLayer.on('click', function (e) {
+              if (state.measuring) return;
+              L.DomEvent.stopPropagation(e);
+              selectFeature(layerObj, subLayer, true);
+            });
+          },
+        });
+
+        layerObj.leafletLayer = geoJsonLayer;
+        geoJsonLayer.addTo(map);
+
+        state.layers.push(layerObj);
+        state.activeLayerId = layerObj.id;
+
+        const bounds = geoJsonLayer.getBounds();
+        if (bounds && bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+        }
+
+        renderLayersList();
+        syncTableLayerSelect();
+        renderAttributeTable();
+        showToast(`Loaded "${layerObj.name}" (${layerObj.featureCount} features)`, 'success');
+        return layerObj;
+      }
+
+      function removeLayer(layerId) {
+        const idx = state.layers.findIndex((l) => l.id === layerId);
+        if (idx === -1) return;
+        const layerObj = state.layers[idx];
+
+        if (state.selected && state.selected.layerObj.id === layerId) {
+          clearSelection();
+        }
+
+        map.removeLayer(layerObj.leafletLayer);
+        state.layers.splice(idx, 1);
+
+        if (state.activeLayerId === layerId) {
+          state.activeLayerId = state.layers.length ? state.layers[state.layers.length - 1].id : null;
+        }
+
+        renderLayersList();
+        syncTableLayerSelect();
+        renderAttributeTable();
+        showToast(`Removed "${layerObj.name}"`, 'info');
+      }
+
+      function exportLayerGeoJSON(layerObj) {
+        try {
+          const data = layerObj.leafletLayer.toGeoJSON();
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/geo+json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${layerObj.name.replace(/[^a-z0-9_-]/gi, '_')}.geojson`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`Exported "${layerObj.name}.geojson"`, 'success');
+        } catch (err) {
+          showToast('Failed to export GeoJSON.', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 7. RENDER LAYERS LIST UI
+      // =========================================================================
+      function renderLayersList() {
+        const listEl = document.getElementById('layers-list');
+        const badgeEl = document.getElementById('layer-count-badge');
+        badgeEl.textContent = state.layers.length;
+
+        listEl.innerHTML = '';
+
+        if (state.layers.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-10 px-4">
+              <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+              </div>
+              <p class="text-xs font-medium text-slate-300">No layers loaded yet</p>
+              <p class="text-[11px] text-slate-500 mt-1">Upload a .geojson file, paste raw JSON, or tap "Load Sample" to explore Bengaluru data.</p>
+            </div>`;
+          return;
+        }
+
+        state.layers.forEach((layerObj) => {
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-slate-700 transition space-y-2.5';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-2';
+
+          const leftGroup = document.createElement('div');
+          leftGroup.className = 'flex items-center gap-2 min-w-0';
+
+          const visCheckbox = document.createElement('input');
+          visCheckbox.type = 'checkbox';
+          visCheckbox.checked = layerObj.visible;
+          visCheckbox.title = 'Toggle Visibility';
+          visCheckbox.className = 'w-4 h-4 rounded accent-sky-500 cursor-pointer shrink-0';
+          visCheckbox.addEventListener('change', () => {
+            layerObj.visible = visCheckbox.checked;
+            if (layerObj.visible) {
+              layerObj.leafletLayer.addTo(map);
+            } else {
+              map.removeLayer(layerObj.leafletLayer);
+            }
+          });
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'text-xs font-semibold text-slate-100 truncate';
+          nameSpan.textContent = layerObj.name;
+          nameSpan.title = layerObj.name;
+
+          leftGroup.appendChild(visCheckbox);
+          leftGroup.appendChild(nameSpan);
+
+          const actionsGroup = document.createElement('div');
+          actionsGroup.className = 'flex items-center gap-1 shrink-0';
+
+          const btnZoom = document.createElement('button');
+          btnZoom.title = 'Zoom to Layer Bounds';
+          btnZoom.className = 'p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-800 transition';
+          btnZoom.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>`;
+          btnZoom.addEventListener('click', () => {
+            const b = layerObj.leafletLayer.getBounds();
+            if (b && b.isValid()) map.fitBounds(b, { padding: [40, 40] });
+          });
+
+          const btnExport = document.createElement('button');
+          btnExport.title = 'Export GeoJSON';
+          btnExport.className = 'p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition';
+          btnExport.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>`;
+          btnExport.addEventListener('click', () => exportLayerGeoJSON(layerObj));
+
+          const btnRemove = document.createElement('button');
+          btnRemove.title = 'Remove Layer';
+          btnRemove.className = 'p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition';
+          btnRemove.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+          btnRemove.addEventListener('click', () => removeLayer(layerObj.id));
+
+          actionsGroup.appendChild(btnZoom);
+          actionsGroup.appendChild(btnExport);
+          actionsGroup.appendChild(btnRemove);
+
+          topRow.appendChild(leftGroup);
+          topRow.appendChild(actionsGroup);
+          card.appendChild(topRow);
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'flex flex-wrap items-center gap-1.5';
+
+          const countBadge = document.createElement('span');
+          countBadge.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-mono text-slate-300';
+          countBadge.textContent = `${layerObj.featureCount} ${layerObj.featureCount === 1 ? 'feature' : 'features'}`;
+          metaRow.appendChild(countBadge);
+
+          layerObj.geomTypes.forEach((gt) => {
+            const gb = document.createElement('span');
+            gb.className = 'px-1.5 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/20 text-[10px] text-sky-300';
+            gb.textContent = gt;
+            metaRow.appendChild(gb);
+          });
+
+          card.appendChild(metaRow);
+
+          const styleRow = document.createElement('div');
+          styleRow.className = 'grid grid-cols-12 gap-2 items-center pt-1.5 border-t border-slate-800/80 text-[10px] text-slate-400';
+
+          const colorWrap = document.createElement('div');
+          colorWrap.className = 'col-span-2 flex items-center';
+          const colorInput = document.createElement('input');
+          colorInput.type = 'color';
+          colorInput.value = layerObj.color;
+          colorInput.title = 'Layer Color';
+          colorInput.className = 'w-6 h-6 rounded cursor-pointer bg-transparent border-0';
+          colorInput.addEventListener('input', () => {
+            layerObj.color = colorInput.value;
+            layerObj.leafletLayer.setStyle(() => getLayerStyle(layerObj));
+          });
+          colorWrap.appendChild(colorInput);
+
+          const opacityWrap = document.createElement('div');
+          opacityWrap.className = 'col-span-5 flex flex-col gap-0.5';
+          const opLabel = document.createElement('span');
+          opLabel.textContent = `Fill ${Math.round(layerObj.fillOpacity * 100)}%`;
+          const opSlider = document.createElement('input');
+          opSlider.type = 'range';
+          opSlider.min = '0';
+          opSlider.max = '1';
+          opSlider.step = '0.05';
+          opSlider.value = layerObj.fillOpacity;
+          opSlider.className = 'w-full accent-sky-500 h-1 bg-slate-800 rounded-lg cursor-pointer';
+          opSlider.addEventListener('input', () => {
+            layerObj.fillOpacity = parseFloat(opSlider.value);
+            opLabel.textContent = `Fill ${Math.round(layerObj.fillOpacity * 100)}%`;
+            layerObj.leafletLayer.setStyle(() => getLayerStyle(layerObj));
+          });
+          opacityWrap.appendChild(opLabel);
+          opacityWrap.appendChild(opSlider);
+
+          const weightWrap = document.createElement('div');
+          weightWrap.className = 'col-span-5 flex flex-col gap-0.5';
+          const wtLabel = document.createElement('span');
+          wtLabel.textContent = `Stroke ${layerObj.weight}px`;
+          const wtSlider = document.createElement('input');
+          wtSlider.type = 'range';
+          wtSlider.min = '0.5';
+          wtSlider.max = '8';
+          wtSlider.step = '0.5';
+          wtSlider.value = layerObj.weight;
+          wtSlider.className = 'w-full accent-sky-500 h-1 bg-slate-800 rounded-lg cursor-pointer';
+          wtSlider.addEventListener('input', () => {
+            layerObj.weight = parseFloat(wtSlider.value);
+            wtLabel.textContent = `Stroke ${layerObj.weight}px`;
+            layerObj.leafletLayer.setStyle(() => getLayerStyle(layerObj));
+          });
+          weightWrap.appendChild(wtLabel);
+          weightWrap.appendChild(wtSlider);
+
+          styleRow.appendChild(colorWrap);
+          styleRow.appendChild(opacityWrap);
+          styleRow.appendChild(weightWrap);
+          card.appendChild(styleRow);
+
+          listEl.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // 8. FEATURE INSPECTOR RENDERING
+      // =========================================================================
+      function renderFeatureInspector(layerObj, feature) {
+        document.getElementById('inspector-empty').classList.add('hidden');
+        document.getElementById('inspector-content').classList.remove('hidden');
+
+        const props = feature.properties || {};
+        const geomType = feature.geometry?.type || 'Unknown';
+
+        document.getElementById('insp-geom-badge').textContent = geomType;
+        document.getElementById('insp-layer-name').textContent = layerObj.name;
+        document.getElementById('insp-title').textContent = props.name || props.title || props.id || `${geomType} Feature`;
+
+        const metricsEl = document.getElementById('insp-metrics');
+        metricsEl.innerHTML = '';
+        const metrics = computeGeometryMetrics(feature.geometry);
+
+        const addMetricRow = (label, value, copyValue = null) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2';
+
+          const lbl = document.createElement('span');
+          lbl.className = 'text-slate-400';
+          lbl.textContent = label;
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-1.5';
+
+          const val = document.createElement('span');
+          val.className = 'font-mono text-slate-100';
+          val.textContent = value;
+          right.appendChild(val);
+
+          if (copyValue) {
+            const btn = document.createElement('button');
+            btn.title = 'Copy Coordinates';
+            btn.className = 'p-1 rounded bg-slate-800 hover:bg-sky-500/20 text-sky-400 transition';
+            btn.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+            btn.addEventListener('click', () => copyToClipboard(copyValue));
+            right.appendChild(btn);
+          }
+
+          row.appendChild(lbl);
+          row.appendChild(right);
+          metricsEl.appendChild(row);
+        };
+
+        if (metrics) {
+          if (metrics.kind === 'Point') {
+            const coordStr = `${metrics.lat.toFixed(6)}, ${metrics.lng.toFixed(6)}`;
+            addMetricRow('Coordinates', coordStr, coordStr);
+          } else if (metrics.kind === 'Line') {
+            addMetricRow('Total Length', formatDistance(metrics.length));
+          } else if (metrics.kind === 'Polygon') {
+            const sqM = metrics.area;
+            const sqFt = sqM * 10.7639104;
+            const acres = sqM / 4046.8564224;
+            const hectares = sqM / 10000;
+            addMetricRow('Area (sq m)', `${sqM.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²`);
+            addMetricRow('Area (sq ft)', `${sqFt.toLocaleString(undefined, { maximumFractionDigits: 1 })} ft²`);
+            addMetricRow('Area (acres)', `${acres.toFixed(3)} ac`);
+            addMetricRow('Area (hectares)', `${hectares.toFixed(3)} ha`);
+            addMetricRow('Perimeter', formatDistance(metrics.perimeter));
+          } else {
+            addMetricRow('Geometry', geomType);
+          }
+        }
+
+        const tbody = document.getElementById('insp-props-tbody');
+        tbody.innerHTML = '';
+        const entries = Object.entries(props);
+        document.getElementById('insp-prop-count').textContent = `${entries.length} ${entries.length === 1 ? 'key' : 'keys'}`;
+
+        if (entries.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.className = 'px-3 py-4 text-center text-slate-500 italic';
+          td.textContent = 'No properties on this feature.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        } else {
+          entries.forEach(([k, v]) => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/40';
+
+            const tdKey = document.createElement('td');
+            tdKey.className = 'px-3 py-2 font-medium text-slate-400 align-top w-2/5 break-words';
+            tdKey.textContent = k;
+
+            const tdVal = document.createElement('td');
+            tdVal.className = 'px-3 py-2 font-mono text-slate-200 align-top break-all';
+            tdVal.textContent = typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v);
+
+            tr.appendChild(tdKey);
+            tr.appendChild(tdVal);
+            tbody.appendChild(tr);
+          });
+        }
+      }
+
+      // =========================================================================
+      // 9. ATTRIBUTE TABLE & LIVE SEARCH
+      // =========================================================================
+      const tableLayerSelect = document.getElementById('table-layer-select');
+      const tableSearchInput = document.getElementById('table-search');
+
+      function syncTableLayerSelect() {
+        tableLayerSelect.innerHTML = '';
+        if (state.layers.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'No layers loaded';
+          tableLayerSelect.appendChild(opt);
+          return;
+        }
+        state.layers.forEach((l) => {
+          const opt = document.createElement('option');
+          opt.value = l.id;
+          opt.textContent = `${l.name} (${l.featureCount})`;
+          if (l.id === state.activeLayerId) opt.selected = true;
+          tableLayerSelect.appendChild(opt);
+        });
+      }
+
+      function renderAttributeTable() {
+        const thead = document.getElementById('attr-table-head');
+        const tbody = document.getElementById('attr-table-body');
+        const rowCountEl = document.getElementById('table-row-count');
+
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        const layerObj = state.layers.find((l) => l.id === state.activeLayerId);
+        if (!layerObj) {
+          rowCountEl.textContent = '0 rows';
+          return;
+        }
+
+        const keySet = new Set();
+        layerObj.subLayers.forEach((sl) => {
+          const props = sl.feature?.properties || {};
+          Object.keys(props).forEach((k) => keySet.add(k));
+        });
+        const keys = Array.from(keySet);
+
+        const headTr = document.createElement('tr');
+        const thIdx = document.createElement('th');
+        thIdx.className = 'px-3 py-2 font-semibold';
+        thIdx.textContent = '#';
+        headTr.appendChild(thIdx);
+
+        const thGeom = document.createElement('th');
+        thGeom.className = 'px-3 py-2 font-semibold';
+        thGeom.textContent = 'Geometry';
+        headTr.appendChild(thGeom);
+
+        keys.forEach((k) => {
+          const th = document.createElement('th');
+          th.className = 'px-3 py-2 font-semibold whitespace-nowrap';
+          th.textContent = k;
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+
+        const query = tableSearchInput.value.trim().toLowerCase();
+        const MAX_TABLE_ROWS = 200;
+        let totalMatches = 0;
+        let renderedCount = 0;
+
+        for (let index = 0; index < layerObj.subLayers.length; index++) {
+          const subLayer = layerObj.subLayers[index];
+          const feature = subLayer.feature;
+          const props = feature?.properties || {};
+          const geomType = feature?.geometry?.type || '';
+
+          if (query) {
+            const matchGeom = geomType.toLowerCase().includes(query);
+            const matchProps = Object.values(props).some((val) =>
+              String(val ?? '').toLowerCase().includes(query)
+            );
+            if (!matchGeom && !matchProps) continue;
+          }
+
+          totalMatches++;
+          if (renderedCount >= MAX_TABLE_ROWS) continue;
+          renderedCount++;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-sky-500/10 cursor-pointer transition';
+
+          tr.addEventListener('click', () => {
+            if (!layerObj.visible) {
+              layerObj.visible = true;
+              layerObj.leafletLayer.addTo(map);
+              renderLayersList();
+            }
+            if (subLayer.getBounds) {
+              map.flyToBounds(subLayer.getBounds(), { padding: [60, 60], maxZoom: 16, duration: 0.7 });
+            } else if (subLayer.getLatLng) {
+              map.flyTo(subLayer.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.7 });
+            }
+            selectFeature(layerObj, subLayer, true);
+          });
+
+          const tdIdx = document.createElement('td');
+          tdIdx.className = 'px-3 py-2 font-mono text-slate-500';
+          tdIdx.textContent = index + 1;
+          tr.appendChild(tdIdx);
+
+          const tdGeom = document.createElement('td');
+          tdGeom.className = 'px-3 py-2 text-sky-400 font-medium whitespace-nowrap';
+          tdGeom.textContent = geomType;
+          tr.appendChild(tdGeom);
+
+          keys.forEach((k) => {
+            const td = document.createElement('td');
+            td.className = 'px-3 py-2 whitespace-nowrap max-w-[240px] truncate';
+            const val = props[k];
+            td.textContent = val === undefined || val === null ? '—' : typeof val === 'object' ? JSON.stringify(val) : String(val);
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        }
+
+        rowCountEl.textContent =
+          totalMatches > MAX_TABLE_ROWS
+            ? `Showing ${MAX_TABLE_ROWS} of ${totalMatches} rows`
+            : `${totalMatches} ${totalMatches === 1 ? 'row' : 'rows'}`;
+      }
+
+      tableLayerSelect.addEventListener('change', () => {
+        state.activeLayerId = tableLayerSelect.value;
+        renderAttributeTable();
+      });
+
+      let tableSearchTimer = null;
+      tableSearchInput.addEventListener('input', () => {
+        clearTimeout(tableSearchTimer);
+        tableSearchTimer = setTimeout(renderAttributeTable, 180);
+      });
+
+      // =========================================================================
+      // 9B. GOOGLE MAPS–STYLE SEARCH (Places, Coordinates & Local Features)
+      // =========================================================================
+      const mapSearchContainer = document.getElementById('map-search-container');
+      const mapSearchInput = document.getElementById('map-search-input');
+      const mapSearchClear = document.getElementById('map-search-clear');
+      const mapSearchResults = document.getElementById('map-search-results');
+      const mapSearchIcon = document.getElementById('map-search-icon');
+      const mapSearchSpinner = document.getElementById('map-search-spinner');
+
+      let placeSearchTimer = null;
+      let localSearchTimer = null;
+      let activeAbortController = null;
+
+      function setSearchLoading(isLoading) {
+        mapSearchIcon.classList.toggle('hidden', isLoading);
+        mapSearchSpinner.classList.toggle('hidden', !isLoading);
+      }
+
+      function clearSearchPin() {
+        if (state.searchMarker) {
+          map.removeLayer(state.searchMarker);
+          state.searchMarker = null;
+        }
+      }
+
+      function parseLatLngQuery(query) {
+        const match = query.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+        if (!match) return null;
+        const lat = parseFloat(match[1]);
+        const lng = parseFloat(match[2]);
+        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+        return { lat, lng };
+      }
+
+      function searchLocalFeatures(query, maxResults = 6) {
+        const q = query.toLowerCase();
+        const matches = [];
+        for (let i = 0; i < state.layers.length; i++) {
+          const layerObj = state.layers[i];
+          for (let j = 0; j < layerObj.subLayers.length; j++) {
+            const subLayer = layerObj.subLayers[j];
+            const props = subLayer.feature?.properties || {};
+            const geomType = subLayer.feature?.geometry?.type || '';
+            const primaryTitle = String(props.name || props.title || props.id || geomType || 'Feature');
+
+            let matched = primaryTitle.toLowerCase().includes(q);
+            if (!matched) {
+              for (const val of Object.values(props)) {
+                if (val !== null && val !== undefined && String(val).toLowerCase().includes(q)) {
+                  matched = true;
+                  break;
+                }
+              }
+            }
+
+            if (matched) {
+              matches.push({ layerObj, subLayer, title: primaryTitle, geomType });
+              if (matches.length >= maxResults) return matches;
+            }
+          }
+        }
+        return matches;
+      }
+
+      function jumpToCoordinate(lat, lng, label, bbox = null) {
+        clearSearchPin();
+        state.searchMarker = L.circleMarker([lat, lng], {
+          radius: 9,
+          color: '#ffffff',
+          weight: 3,
+          fillColor: '#f43f5e',
+          fillOpacity: 1,
+        }).addTo(map);
+
+        const popupDiv = document.createElement('div');
+        popupDiv.className = 'text-xs space-y-1 max-w-[240px]';
+        const titleEl = document.createElement('div');
+        titleEl.className = 'font-semibold text-slate-100';
+        titleEl.textContent = label;
+        const coordEl = document.createElement('div');
+        coordEl.className = 'font-mono text-[11px] text-sky-400';
+        coordEl.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        popupDiv.appendChild(titleEl);
+        popupDiv.appendChild(coordEl);
+
+        state.searchMarker.bindPopup(popupDiv).openPopup();
+
+        if (bbox && bbox.length === 4) {
+          const south = parseFloat(bbox[0]);
+          const north = parseFloat(bbox[1]);
+          const west = parseFloat(bbox[2]);
+          const east = parseFloat(bbox[3]);
+          map.flyToBounds([[south, west], [north, east]], { padding: [40, 40], maxZoom: 16, duration: 0.7 });
+        } else {
+          map.flyTo([lat, lng], 15, { duration: 0.7 });
+        }
+      }
+
+      function renderSearchDropdown({ coordMatch, localMatches, placeMatches, placeStatus }) {
+        mapSearchResults.innerHTML = '';
+        let hasAny = false;
+
+        if (coordMatch) {
+          hasAny = true;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-slate-800/80 transition flex items-center gap-2.5';
+          btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 text-xs font-bold">⌖</span>`;
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0';
+          const t = document.createElement('div');
+          t.className = 'text-xs font-semibold text-slate-100';
+          t.textContent = `Jump to ${coordMatch.lat.toFixed(5)}, ${coordMatch.lng.toFixed(5)}`;
+          const sub = document.createElement('div');
+          sub.className = 'text-[11px] text-slate-400';
+          sub.textContent = 'Direct GPS coordinates';
+          textWrap.appendChild(t);
+          textWrap.appendChild(sub);
+          btn.appendChild(textWrap);
+          btn.addEventListener('click', () => {
+            jumpToCoordinate(coordMatch.lat, coordMatch.lng, 'Pinned Location');
+            mapSearchResults.classList.add('hidden');
+            mapSearchInput.blur();
+          });
+          mapSearchResults.appendChild(btn);
+        }
+
+        if (localMatches && localMatches.length > 0) {
+          hasAny = true;
+          const header = document.createElement('div');
+          header.className = 'px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-400 bg-slate-950/60';
+          header.textContent = 'Loaded GeoJSON Features';
+          mapSearchResults.appendChild(header);
+
+          localMatches.forEach((m) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-slate-800/80 transition flex items-center justify-between gap-2';
+
+            const left = document.createElement('div');
+            left.className = 'min-w-0';
+            const titleEl = document.createElement('div');
+            titleEl.className = 'text-xs font-medium text-slate-100 truncate';
+            titleEl.textContent = m.title;
+            const subEl = document.createElement('div');
+            subEl.className = 'text-[11px] text-slate-400 truncate';
+            subEl.textContent = m.layerObj.name;
+            left.appendChild(titleEl);
+            left.appendChild(subEl);
+
+            const badge = document.createElement('span');
+            badge.className = 'px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] shrink-0';
+            badge.textContent = m.geomType;
+
+            btn.appendChild(left);
+            btn.appendChild(badge);
+            btn.addEventListener('click', () => {
+              if (!m.layerObj.visible) {
+                m.layerObj.visible = true;
+                m.layerObj.leafletLayer.addTo(map);
+                renderLayersList();
+              }
+              if (m.subLayer.getBounds) {
+                map.flyToBounds(m.subLayer.getBounds(), { padding: [50, 50], maxZoom: 16, duration: 0.7 });
+              } else if (m.subLayer.getLatLng) {
+                map.flyTo(m.subLayer.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.7 });
+              }
+              selectFeature(m.layerObj, m.subLayer, true);
+              mapSearchResults.classList.add('hidden');
+              mapSearchInput.blur();
+            });
+            mapSearchResults.appendChild(btn);
+          });
+        }
+
+        if (placeMatches && placeMatches.length > 0) {
+          hasAny = true;
+          const header = document.createElement('div');
+          header.className = 'px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-slate-950/60';
+          header.textContent = 'Places on Map';
+          mapSearchResults.appendChild(header);
+
+          placeMatches.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-slate-800/80 transition flex items-start gap-2.5';
+
+            const pin = document.createElement('span');
+            pin.className = 'text-emerald-400 mt-0.5 shrink-0';
+            pin.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`;
+
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+            const parts = (p.display_name || '').split(',');
+            const mainName = document.createElement('div');
+            mainName.className = 'text-xs font-medium text-slate-100 truncate';
+            mainName.textContent = parts[0] || p.display_name;
+            const subAddr = document.createElement('div');
+            subAddr.className = 'text-[11px] text-slate-400 truncate';
+            subAddr.textContent = parts.slice(1).join(',').trim();
+
+            info.appendChild(mainName);
+            info.appendChild(subAddr);
+            btn.appendChild(pin);
+            btn.appendChild(info);
+
+            btn.addEventListener('click', () => {
+              const lat = parseFloat(p.lat);
+              const lng = parseFloat(p.lon);
+              jumpToCoordinate(lat, lng, parts[0] || p.display_name, p.boundingbox);
+              mapSearchInput.value = parts[0] || p.display_name;
+              mapSearchClear.classList.remove('hidden');
+              mapSearchResults.classList.add('hidden');
+              mapSearchInput.blur();
+            });
+            mapSearchResults.appendChild(btn);
+          });
+        } else if (placeStatus) {
+          hasAny = true;
+          const statusEl = document.createElement('div');
+          statusEl.className = 'px-3.5 py-2.5 text-xs text-slate-400';
+          statusEl.textContent = placeStatus;
+          mapSearchResults.appendChild(statusEl);
+        }
+
+        mapSearchResults.classList.toggle('hidden', !hasAny);
+      }
+
+      async function fetchPlacesSafely(query) {
+        const cacheKey = query.toLowerCase();
+        if (state.searchCache.has(cacheKey)) {
+          return state.searchCache.get(cacheKey);
+        }
+
+        if (activeAbortController) {
+          activeAbortController.abort();
+        }
+        activeAbortController = new AbortController();
+        const timeoutId = setTimeout(() => activeAbortController.abort(), 6000);
+
+        setSearchLoading(true);
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(query)}`;
+          const res = await fetch(url, {
+            signal: activeAbortController.signal,
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok) throw new Error('Geocoder unavailable');
+          const data = await res.json();
+          state.searchCache.set(cacheKey, data);
+          return data;
+        } finally {
+          clearTimeout(timeoutId);
+          setSearchLoading(false);
+        }
+      }
+
+      function runMapSearch(immediatePlaces = false) {
+        const query = mapSearchInput.value.trim();
+        mapSearchClear.classList.toggle('hidden', query.length === 0);
+
+        clearTimeout(localSearchTimer);
+        clearTimeout(placeSearchTimer);
+
+        if (!query) {
+          if (activeAbortController) activeAbortController.abort();
+          setSearchLoading(false);
+          mapSearchResults.classList.add('hidden');
+          return;
+        }
+
+        const coordMatch = parseLatLngQuery(query);
+
+        localSearchTimer = setTimeout(() => {
+          const localMatches = searchLocalFeatures(query);
+          renderSearchDropdown({
+            coordMatch,
+            localMatches,
+            placeMatches: [],
+            placeStatus: !coordMatch && query.length >= 2 ? 'Searching places...' : null,
+          });
+        }, 80);
+
+        if (!coordMatch && query.length >= 2) {
+          placeSearchTimer = setTimeout(async () => {
+            const localMatches = searchLocalFeatures(query);
+            try {
+              const places = await fetchPlacesSafely(query);
+              if (mapSearchInput.value.trim() !== query) return;
+              renderSearchDropdown({
+                coordMatch: null,
+                localMatches,
+                placeMatches: places,
+                placeStatus: places.length === 0 && localMatches.length === 0 ? 'No matching places or features found.' : null,
+              });
+            } catch (err) {
+              if (err.name === 'AbortError') return;
+              renderSearchDropdown({
+                coordMatch: null,
+                localMatches,
+                placeMatches: [],
+                placeStatus: localMatches.length === 0 ? 'Place search timed out. Try again or enter lat, lng.' : null,
+              });
+            }
+          }, immediatePlaces ? 0 : 380);
+        }
+      }
+
+      mapSearchInput.addEventListener('input', () => runMapSearch(false));
+      mapSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runMapSearch(true);
+        } else if (e.key === 'Escape') {
+          mapSearchResults.classList.add('hidden');
+          mapSearchInput.blur();
+        }
+      });
+      mapSearchInput.addEventListener('focus', () => {
+        if (mapSearchInput.value.trim().length > 0 && mapSearchResults.children.length > 0) {
+          mapSearchResults.classList.remove('hidden');
+        }
+      });
+      mapSearchClear.addEventListener('click', () => {
+        mapSearchInput.value = '';
+        mapSearchClear.classList.add('hidden');
+        mapSearchResults.classList.add('hidden');
+        clearSearchPin();
+        if (activeAbortController) activeAbortController.abort();
+        setSearchLoading(false);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!mapSearchContainer.contains(e.target)) {
+          mapSearchResults.classList.add('hidden');
+        }
+      });
+
+      // =========================================================================
+      // 10. DISTANCE MEASUREMENT TOOL
+      // =========================================================================
+      const btnToggleMeasure = document.getElementById('btn-toggle-measure');
+      const btnQuickMeasure = document.getElementById('btn-quick-measure');
+
+      function updateMeasureUI() {
+        const mapEl = document.getElementById('map');
+        if (state.measuring) {
+          mapEl.classList.add('crosshair-cursor');
+          btnToggleMeasure.textContent = 'Stop Measuring';
+          btnToggleMeasure.className = 'flex-1 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition';
+          btnQuickMeasure.classList.add('border-amber-400', 'text-amber-300', 'bg-amber-500/20');
+        } else {
+          mapEl.classList.remove('crosshair-cursor');
+          btnToggleMeasure.textContent = 'Start Measuring';
+          btnToggleMeasure.className = 'flex-1 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition';
+          btnQuickMeasure.classList.remove('border-amber-400', 'text-amber-300', 'bg-amber-500/20');
+        }
+      }
+
+      function toggleMeasurement() {
+        state.measuring = !state.measuring;
+        updateMeasureUI();
+        if (state.measuring) {
+          showToast('Measurement mode active: tap map to place vertices.', 'info');
+        }
+      }
+
+      function clearMeasurement() {
+        state.measurePoints = [];
+        state.measureLayerGroup.clearLayers();
+        state.measurePolyline = null;
+        document.getElementById('measure-vertices-count').textContent = '0';
+        document.getElementById('measure-last-seg').textContent = '0 m';
+        document.getElementById('measure-total-dist').textContent = '0 m';
+      }
+
+      map.on('click', function (e) {
+        if (!state.measuring) return;
+
+        const pt = e.latlng;
+        state.measurePoints.push(pt);
+
+        let totalDist = 0;
+        let lastSeg = 0;
+        for (let i = 1; i < state.measurePoints.length; i++) {
+          const d = state.measurePoints[i - 1].distanceTo(state.measurePoints[i]);
+          totalDist += d;
+          if (i === state.measurePoints.length - 1) lastSeg = d;
+        }
+
+        const vertex = L.circleMarker(pt, {
+          radius: 5,
+          color: '#f59e0b',
+          weight: 2,
+          fillColor: '#0f172a',
+          fillOpacity: 1,
+        }).addTo(state.measureLayerGroup);
+
+        const labelText = state.measurePoints.length === 1 ? 'Start' : formatDistance(totalDist);
+        vertex.bindTooltip(labelText, {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -6],
+          className: 'measure-tooltip',
+        });
+
+        if (!state.measurePolyline) {
+          state.measurePolyline = L.polyline(state.measurePoints, {
+            color: '#f59e0b',
+            weight: 2.5,
+            dashArray: '6, 6',
+          }).addTo(state.measureLayerGroup);
+        } else {
+          state.measurePolyline.setLatLngs(state.measurePoints);
+        }
+
+        document.getElementById('measure-vertices-count').textContent = state.measurePoints.length;
+        document.getElementById('measure-last-seg').textContent = formatDistance(lastSeg);
+        document.getElementById('measure-total-dist').textContent = formatDistance(totalDist);
+      });
+
+      btnToggleMeasure.addEventListener('click', toggleMeasurement);
+      btnQuickMeasure.addEventListener('click', toggleMeasurement);
+      document.getElementById('btn-clear-measure').addEventListener('click', clearMeasurement);
+
+      // =========================================================================
+      // 11. FILE UPLOAD, DRAG & DROP, PASTE MODAL & SAMPLE DATA
+      // =========================================================================
+      function handleFiles(files) {
+        Array.from(files).forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              const cleanName = file.name.replace(/\.(geo)?json$/i, '');
+              addGeoJSONLayer(parsed, cleanName);
+            } catch (err) {
+              showToast(`Could not parse "${file.name}": Malformed JSON`, 'error');
+            }
+          };
+          reader.onerror = () => showToast(`Error reading "${file.name}"`, 'error');
+          reader.readAsText(file);
+        });
+      }
+
+      const fileInput = document.getElementById('file-input');
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+          handleFiles(e.target.files);
+          fileInput.value = '';
+        }
+      });
+
+      const dropOverlay = document.getElementById('global-drop-overlay');
+      let dragDepth = 0;
+
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.remove('hidden');
+      });
+
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragDepth--;
+        if (dragDepth <= 0) {
+          dragDepth = 0;
+          dropOverlay.classList.add('hidden');
+        }
+      });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.add('hidden');
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      const pasteModal = document.getElementById('paste-modal');
+      const pasteNameInput = document.getElementById('paste-layer-name');
+      const pasteTextInput = document.getElementById('paste-geojson-text');
+
+      const openPasteModal = () => {
+        pasteModal.classList.remove('hidden');
+        pasteTextInput.focus();
+      };
+      const closePasteModal = () => {
+        pasteModal.classList.add('hidden');
+      };
+
+      document.getElementById('btn-open-paste').addEventListener('click', openPasteModal);
+      document.getElementById('btn-close-paste').addEventListener('click', closePasteModal);
+      document.getElementById('btn-cancel-paste').addEventListener('click', closePasteModal);
+
+      document.getElementById('btn-submit-paste').addEventListener('click', () => {
+        const raw = pasteTextInput.value.trim();
+        if (!raw) {
+          showToast('Please paste a GeoJSON payload first.', 'error');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          const layerName = pasteNameInput.value.trim() || `Pasted Layer ${layerIdCounter}`;
+          const added = addGeoJSONLayer(parsed, layerName);
+          if (added) {
+            pasteNameInput.value = '';
+            pasteTextInput.value = '';
+            closePasteModal();
+          }
+        } catch (err) {
+          showToast('Malformed JSON: Please check your syntax.', 'error');
+        }
+      });
+
+      const SAMPLE_BENGALURU_GEOJSON = {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {
+              name: 'Cubbon Park',
+              category: 'Urban Park',
+              established: 1870,
+              district: 'Bengaluru Urban',
+              status: 'Protected Green Zone',
+            },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [[
+                [77.5892, 12.9788],
+                [77.5968, 12.9794],
+                [77.5992, 12.9742],
+                [77.5945, 12.9712],
+                [77.5886, 12.9735],
+                [77.5892, 12.9788],
+              ]],
+            },
+          },
+          {
+            type: 'Feature',
+            properties: {
+              name: 'Lalbagh Botanical Garden',
+              category: 'Botanical Garden',
+              established: 1760,
+              district: 'Bengaluru South',
+              famous_for: 'Glass House & Flower Shows',
+            },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [[
+                [77.5812, 12.9535],
+                [77.5895, 12.9532],
+                [77.5904, 12.9462],
+                [77.5820, 12.9465],
+                [77.5812, 12.9535],
+              ]],
+            },
+          },
+          {
+            type: 'Feature',
+            properties: {
+              name: 'Namma Metro Purple Line (Central Segment)',
+              category: 'Transit Corridor',
+              operator: 'BMRCL',
+              gauge: 'Standard Gauge (1435 mm)',
+            },
+            geometry: {
+              type: 'LineString',
+              coordinates: [
+                [77.5713, 12.9756],
+                [77.5919, 12.9791],
+                [77.5975, 12.9809],
+                [77.6066, 12.9756],
+                [77.6170, 12.9730],
+                [77.6386, 12.9784],
+              ],
+            },
+          },
+          {
+            type: 'Feature',
+            properties: {
+              name: 'Vidhana Soudha',
+              category: 'Landmark',
+              architecture: 'Neo-Dravidian',
+              completed: 1956,
+            },
+            geometry: {
+              type: 'Point',
+              coordinates: [77.5912, 12.9796],
+            },
+          },
+          {
+            type: 'Feature',
+            properties: {
+              name: 'M. Chinnaswamy Stadium',
+              category: 'Sports Venue',
+              capacity: 40000,
+              sport: 'Cricket',
+            },
+            geometry: {
+              type: 'Point',
+              coordinates: [77.5996, 12.9788],
+            },
+          },
+          {
+            type: 'Feature',
+            properties: {
+              name: 'Indiranagar 100ft Road Hub',
+              category: 'Commercial Hub',
+              zone: 'Bengaluru East',
+            },
+            geometry: {
+              type: 'Point',
+              coordinates: [77.6408, 12.9784],
+            },
+          },
+        ],
+      };
+
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        addGeoJSONLayer(SAMPLE_BENGALURU_GEOJSON, 'Bengaluru Sample GIS');
+      });
+
+      // =========================================================================
+      // 12. SIDEBAR TABS, COLLAPSE & DRAWER CONTROLS
+      // =========================================================================
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isTarget = btn.dataset.tab === tabName;
+          btn.classList.toggle('bg-slate-800', isTarget);
+          btn.classList.toggle('text-sky-400', isTarget);
+          btn.classList.toggle('shadow-sm', isTarget);
+          btn.classList.toggle('text-slate-400', !isTarget);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-clear-selection').addEventListener('click', clearSelection);
+
+      const sidebar = document.getElementById('sidebar');
+      const btnExpandSidebar = document.getElementById('btn-expand-sidebar');
+
+      document.getElementById('btn-collapse-sidebar').addEventListener('click', () => {
+        sidebar.classList.add('hidden');
+        btnExpandSidebar.classList.remove('hidden');
+        setTimeout(() => map.invalidateSize(), 260);
+      });
+
+      btnExpandSidebar.addEventListener('click', () => {
+        sidebar.classList.remove('hidden');
+        btnExpandSidebar.classList.add('hidden');
+        setTimeout(() => map.invalidateSize(), 260);
+      });
+
+      const attributeDrawer = document.getElementById('attribute-drawer');
+      function toggleAttributeDrawer() {
+        attributeDrawer.classList.toggle('hidden');
+        setTimeout(() => map.invalidateSize(), 200);
+      }
+
+      document.getElementById('btn-quick-table').addEventListener('click', toggleAttributeDrawer);
+      document.getElementById('btn-tools-table').addEventListener('click', toggleAttributeDrawer);
+      document.getElementById('btn-close-table').addEventListener('click', toggleAttributeDrawer);
+
+      window.addEventListener('resize', () => {
+        map.invalidateSize();
+      });
+
+      if (window.innerWidth < 768) {
+        sidebar.classList.add('hidden');
+        btnExpandSidebar.classList.remove('hidden');
+        setTimeout(() => map.invalidateSize(), 100);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -469,7 +469,10 @@
 
         <!-- Quick Base Map Switcher (Bottom-Left above scale bar) -->
         <div id="basemap-switcher" class="absolute bottom-9 left-3 z-20 p-1 rounded-xl bg-slate-900/92 backdrop-blur-md border border-slate-700/90 shadow-xl flex items-center gap-1 flex-wrap max-w-[92vw]">
-          <button data-basemap="osm" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition bg-sky-500/20 text-sky-300 border border-sky-500/40">
+          <button data-basemap="topo" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition bg-sky-500/20 text-sky-300 border border-sky-500/40">
+            Topo
+          </button>
+          <button data-basemap="osm" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition text-slate-300 hover:bg-slate-800 border border-transparent">
             OSM
           </button>
           <button data-basemap="dark" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition text-slate-300 hover:bg-slate-800 border border-transparent">
@@ -506,7 +509,7 @@
       </div>
 
       <!-- Collapsible Bottom Drawer: Attribute Table -->
-      <section id="attribute-drawer" class="hidden z-20 h-[310px] bg-slate-900 border-t border-slate-800 flex flex-col shrink-0 shadow-2xl">
+      <section id="attribute-drawer" class="hidden z-20 h-[355px] bg-slate-900 border-t border-slate-800 flex flex-col shrink-0 shadow-2xl">
         <!-- Row 1: Layer select, row count, actions -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-slate-800 bg-slate-950/60">
           <div class="flex flex-wrap items-center gap-2">
@@ -566,6 +569,37 @@
             </svg>
             <input id="table-search" type="text" placeholder="Quick search or prop == val..." class="pl-8 pr-3 py-1 w-48 sm:w-56 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500 select-text" />
           </div>
+        </div>
+
+        <!-- Row 3: Spatial Query Filter Bar (RBush R-Tree + Turf.js ST_* Predicates) -->
+        <div id="spatial-filter-bar" class="flex flex-wrap items-center gap-2 px-4 py-1.5 border-b border-slate-800 bg-slate-950/75 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Spatial</span>
+            <select id="spatial-predicate-select" title="PostGIS-style spatial predicate" class="bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-300 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+              <option value="">Off</option>
+              <option value="ST_Within">ST_Within</option>
+              <option value="ST_Intersects">ST_Intersects</option>
+              <option value="ST_DWithin">ST_DWithin</option>
+            </select>
+            <select id="spatial-ref-select" title="Reference geometry for spatial predicate" class="hidden bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500 max-w-[210px]">
+              <option value="selected">Selected Feature</option>
+              <option value="clicked_point">Clicked Map Point</option>
+            </select>
+            <div id="spatial-distance-wrap" class="hidden flex items-center gap-1">
+              <input id="spatial-distance-input" type="number" min="0" step="50" value="500" title="Search radius" class="px-2 py-1 w-20 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-emerald-500 select-text" />
+              <select id="spatial-unit-select" title="Distance unit" class="bg-slate-800 border border-slate-700 text-xs text-slate-300 rounded-lg px-1.5 py-1 focus:outline-none focus:border-emerald-500">
+                <option value="m">m</option>
+                <option value="km">km</option>
+              </select>
+            </div>
+            <button id="btn-spatial-pick-point" type="button" title="Click on the map to place a spatial reference point" class="hidden px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-[11px] font-medium text-sky-300 transition flex items-center gap-1">
+              <span>Pick Point</span>
+            </button>
+            <button id="btn-clear-spatial" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-[11px] text-slate-300 hover:text-rose-300 border border-slate-700 transition">
+              Clear
+            </button>
+          </div>
+          <span id="spatial-query-stats" class="ml-auto text-[11px] font-mono text-slate-400"></span>
         </div>
 
         <div class="flex-1 overflow-auto">
@@ -651,6 +685,9 @@
 
   <!-- Leaflet 1.9.4 JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- Turf.js 7.2.0 & RBush 3.0.1 (Client-Side Spatial Engine) -->
+  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/rbush@3.0.1/rbush.min.js" crossorigin=""></script>
 
   <script>
     (function () {
@@ -701,7 +738,7 @@
         layers: [],
         activeLayerId: null,
         selected: null,
-        activeBasemap: 'osm',
+        activeBasemap: 'topo',
         soloAdminMode: true,
         activeAdminSlot: null,
         pendingSlotUpload: null,
@@ -717,6 +754,9 @@
         searchCache: new Map(),
         tableSort: { key: null, dir: null },
         lastFilteredSubLayers: [],
+        spatialPickMode: false,
+        spatialClickedPoint: null,
+        spatialOverlayGroup: null,
       };
 
       // =========================================================================
@@ -736,8 +776,12 @@
       L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
 
       const basemaps = {
-        osm: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
           attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap contributors &amp; GIS User Community',
+          maxZoom: 19,
+        }),
+        osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
           maxZoom: 19,
         }),
         dark: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
@@ -782,6 +826,7 @@
       });
 
       state.measureLayerGroup = L.layerGroup().addTo(map);
+      state.spatialOverlayGroup = L.layerGroup().addTo(map);
 
       const hudLat = document.getElementById('hud-lat');
       const hudLng = document.getElementById('hud-lng');
@@ -1181,6 +1226,181 @@
       }
 
       // =========================================================================
+      // 4B. CLIENT-SIDE SPATIAL ENGINE (RBUSH R-TREE INDEX + TURF.JS ST_* PREDICATES)
+      // =========================================================================
+      const SpatialEngine = (() => {
+        const layerIndexes = new Map();
+        const METERS_PER_DEG_LAT = 111320;
+
+        function getSafeBBox(geojson, fallbackSubLayer = null) {
+          if (typeof turf !== 'undefined' && geojson) {
+            const geom = geojson.type === 'Feature' ? geojson.geometry : geojson;
+            if (geom && geom.coordinates && geom.coordinates.length > 0) {
+              try {
+                const [minX, minY, maxX, maxY] = turf.bbox(geojson);
+                if ([minX, minY, maxX, maxY].every(Number.isFinite)) {
+                  return { minX, minY, maxX, maxY };
+                }
+              } catch (err) {
+                // Fall back to Leaflet bounds below
+              }
+            }
+          }
+          if (fallbackSubLayer) {
+            if (fallbackSubLayer.getBounds) {
+              const b = fallbackSubLayer.getBounds();
+              if (b && b.isValid()) {
+                return { minX: b.getWest(), minY: b.getSouth(), maxX: b.getEast(), maxY: b.getNorth() };
+              }
+            } else if (fallbackSubLayer.getLatLng) {
+              const ll = fallbackSubLayer.getLatLng();
+              return { minX: ll.lng, minY: ll.lat, maxX: ll.lng, maxY: ll.lat };
+            }
+          }
+          return null;
+        }
+
+        function expandBBoxMeters(bbox, distanceMeters) {
+          const midLatRad = ((bbox.minY + bbox.maxY) / 2) * (Math.PI / 180);
+          const cosLat = Math.max(Math.cos(midLatRad), 0.01);
+          const dLat = distanceMeters / METERS_PER_DEG_LAT;
+          const dLng = distanceMeters / (METERS_PER_DEG_LAT * cosLat);
+          return {
+            minX: bbox.minX - dLng,
+            minY: bbox.minY - dLat,
+            maxX: bbox.maxX + dLng,
+            maxY: bbox.maxY + dLat,
+          };
+        }
+
+        function indexLayer(layerId, subLayers) {
+          const t0 = performance.now();
+          if (typeof RBush === 'undefined') {
+            return { indexedCount: 0, buildMs: 0, unavailable: true };
+          }
+          const tree = new RBush();
+          const items = [];
+          for (let i = 0; i < subLayers.length; i++) {
+            const sl = subLayers[i];
+            const feature = sl.feature;
+            const bbox = getSafeBBox(feature, sl);
+            if (!bbox) continue;
+            items.push({
+              minX: bbox.minX,
+              minY: bbox.minY,
+              maxX: bbox.maxX,
+              maxY: bbox.maxY,
+              subLayerIndex: i,
+              feature,
+            });
+          }
+          // STR bulk-load for optimal R-Tree packing on large BBMP/KGIS layers
+          tree.load(items);
+          layerIndexes.set(layerId, { tree, count: items.length });
+          return {
+            indexedCount: items.length,
+            buildMs: Number((performance.now() - t0).toFixed(2)),
+            unavailable: false,
+          };
+        }
+
+        function removeLayer(layerId) {
+          layerIndexes.delete(layerId);
+        }
+
+        function exactWithin(candidate, refFeature) {
+          const cType = candidate.geometry?.type;
+          const rType = refFeature.geometry?.type;
+          if (!cType || !rType) return false;
+          if (cType === 'Point' && (rType === 'Polygon' || rType === 'MultiPolygon')) {
+            return turf.booleanPointInPolygon(candidate, refFeature);
+          }
+          return turf.booleanWithin(candidate, refFeature);
+        }
+
+        function queryLayer(targetLayerId, { predicate, reference, distanceMeters = 0 }) {
+          const t0 = performance.now();
+          const entry = layerIndexes.get(targetLayerId);
+          if (!entry || !predicate || !reference || typeof turf === 'undefined') {
+            return { indices: new Set(), stats: { candidates: 0, matched: 0, ms: 0 } };
+          }
+
+          const refList = Array.isArray(reference) ? reference : [reference];
+          const matchedIndices = new Set();
+          let totalCandidates = 0;
+
+          for (let r = 0; r < refList.length; r++) {
+            const refFeature = refList[r];
+            const refBBox = getSafeBBox(refFeature);
+            if (!refBBox) continue;
+
+            // Stage 1: Coarse R-Tree bounding-box filter
+            const searchBBox =
+              predicate === 'ST_DWithin'
+                ? expandBBoxMeters(refBBox, Math.max(0, Number(distanceMeters) || 0))
+                : refBBox;
+
+            const candidates = entry.tree.search(searchBBox);
+            totalCandidates += candidates.length;
+
+            // Pre-compute geodesic buffer once per reference feature for non-point ST_DWithin
+            let dWithinBuffer = null;
+            const refIsPoint = refFeature.geometry?.type === 'Point';
+            const distM = Math.max(0, Number(distanceMeters) || 0);
+            if (predicate === 'ST_DWithin' && distM > 0) {
+              try {
+                dWithinBuffer = turf.buffer(refFeature, distM, { units: 'meters', steps: 16 });
+              } catch (err) {
+                dWithinBuffer = null;
+              }
+            }
+
+            // Stage 2: Exact Turf.js geometry predicate
+            for (let c = 0; c < candidates.length; c++) {
+              const item = candidates[c];
+              if (matchedIndices.has(item.subLayerIndex)) continue;
+              const cand = item.feature;
+              let isMatch = false;
+              try {
+                if (predicate === 'ST_Within') {
+                  isMatch = exactWithin(cand, refFeature);
+                } else if (predicate === 'ST_Intersects') {
+                  isMatch = turf.booleanIntersects(cand, refFeature);
+                } else if (predicate === 'ST_DWithin') {
+                  if (refIsPoint && cand.geometry?.type === 'Point') {
+                    isMatch = turf.distance(cand, refFeature, { units: 'meters' }) <= distM;
+                  } else if (dWithinBuffer) {
+                    isMatch = turf.booleanIntersects(cand, dWithinBuffer);
+                  } else {
+                    isMatch = turf.booleanIntersects(cand, refFeature);
+                  }
+                }
+              } catch (err) {
+                isMatch = false;
+              }
+              if (isMatch) matchedIndices.add(item.subLayerIndex);
+            }
+          }
+
+          return {
+            indices: matchedIndices,
+            stats: {
+              candidates: totalCandidates,
+              matched: matchedIndices.size,
+              ms: Number((performance.now() - t0).toFixed(2)),
+            },
+          };
+        }
+
+        return {
+          indexLayer,
+          removeLayer,
+          queryLayer,
+          hasIndex: (layerId) => layerIndexes.has(layerId),
+        };
+      })();
+
+      // =========================================================================
       // 5. SAFE DOM POPUP BUILDER
       // =========================================================================
       function buildSafePopupElement(feature, layerName) {
@@ -1421,6 +1641,9 @@
         }
         document.getElementById('inspector-content').classList.add('hidden');
         document.getElementById('inspector-empty').classList.remove('hidden');
+        if (typeof spatialPredicateSelect !== 'undefined' && spatialPredicateSelect.value && spatialRefSelect.value === 'selected') {
+          renderAttributeTable();
+        }
       }
 
       function selectFeature(layerObj, subLayer, openPopupFlag = false) {
@@ -1440,6 +1663,9 @@
 
         renderFeatureInspector(layerObj, subLayer.feature);
         switchTab('inspector');
+        if (typeof spatialPredicateSelect !== 'undefined' && spatialPredicateSelect.value && spatialRefSelect.value === 'selected') {
+          renderAttributeTable();
+        }
       }
 
       function detectAdminSlotKey(name) {
@@ -1466,6 +1692,7 @@
           if (existingIdx !== -1) {
             const oldLayer = state.layers[existingIdx];
             if (state.selected && state.selected.layerObj.id === oldLayer.id) clearSelection();
+            SpatialEngine.removeLayer(oldLayer.id);
             map.removeLayer(oldLayer.leafletLayer);
             state.layers.splice(existingIdx, 1);
           }
@@ -1548,7 +1775,7 @@
             });
 
             subLayer.on('click', function (e) {
-              if (state.measuring) return;
+              if (state.measuring || state.spatialPickMode) return;
               L.DomEvent.stopPropagation(e);
               selectFeature(layerObj, subLayer, true);
             });
@@ -1560,6 +1787,7 @@
           layerObj.symbology.property = layerObj.propertyKeys[0];
         }
         layerObj.leafletLayer = geoJsonLayer;
+        layerObj.spatialIndexMeta = SpatialEngine.indexLayer(layerObj.id, layerObj.subLayers);
 
         if (initiallyVisible) {
           geoJsonLayer.addTo(map);
@@ -1594,6 +1822,7 @@
         renderLayersList();
         syncTableLayerSelect();
         syncFilterPropertySelect();
+        syncSpatialRefSelect();
         renderAttributeTable();
 
         if (!options.silent) {
@@ -1615,6 +1844,7 @@
           clearSelection();
         }
 
+        SpatialEngine.removeLayer(layerId);
         map.removeLayer(layerObj.leafletLayer);
         state.layers.splice(idx, 1);
 
@@ -1629,6 +1859,7 @@
         renderLayersList();
         syncTableLayerSelect();
         syncFilterPropertySelect();
+        syncSpatialRefSelect();
         renderAttributeTable();
         showToast(`Removed "${layerObj.name}"`, 'info');
       }
@@ -2089,6 +2320,14 @@
             metaRow.appendChild(gb);
           });
 
+          if (layerObj.spatialIndexMeta && !layerObj.spatialIndexMeta.unavailable) {
+            const rtBadge = document.createElement('span');
+            rtBadge.className = 'px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-mono text-emerald-300';
+            rtBadge.title = `RBush R-Tree indexed ${layerObj.spatialIndexMeta.indexedCount} feature(s) in ${layerObj.spatialIndexMeta.buildMs} ms`;
+            rtBadge.textContent = 'R-Tree';
+            metaRow.appendChild(rtBadge);
+          }
+
           if (layerObj.symbology.mode !== 'single') {
             const symBadge = document.createElement('span');
             symBadge.className = 'px-1.5 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-300';
@@ -2445,6 +2684,101 @@
       const filterOpSelect = document.getElementById('filter-op-select');
       const filterValInput = document.getElementById('filter-val-input');
       const btnClearFilter = document.getElementById('btn-clear-filter');
+      const spatialPredicateSelect = document.getElementById('spatial-predicate-select');
+      const spatialRefSelect = document.getElementById('spatial-ref-select');
+      const spatialDistanceWrap = document.getElementById('spatial-distance-wrap');
+      const spatialDistanceInput = document.getElementById('spatial-distance-input');
+      const spatialUnitSelect = document.getElementById('spatial-unit-select');
+      const btnSpatialPickPoint = document.getElementById('btn-spatial-pick-point');
+      const btnClearSpatial = document.getElementById('btn-clear-spatial');
+      const spatialQueryStats = document.getElementById('spatial-query-stats');
+
+      function getSpatialDistanceMeters() {
+        const val = parseFloat(spatialDistanceInput.value);
+        if (!Number.isFinite(val) || val < 0) return 0;
+        return spatialUnitSelect.value === 'km' ? val * 1000 : val;
+      }
+
+      function syncSpatialRefSelect() {
+        const prev = spatialRefSelect.value || 'selected';
+        spatialRefSelect.innerHTML =
+          '<option value="selected">Selected Feature</option>' +
+          '<option value="clicked_point">Clicked Map Point</option>';
+        state.layers.forEach((l) => {
+          if (l.id === state.activeLayerId) return;
+          const opt = document.createElement('option');
+          opt.value = `layer:${l.id}`;
+          opt.textContent = `Layer: ${l.name} (${l.featureCount})`;
+          spatialRefSelect.appendChild(opt);
+        });
+        const hasPrev = Array.from(spatialRefSelect.options).some((o) => o.value === prev);
+        spatialRefSelect.value = hasPrev ? prev : 'selected';
+      }
+
+      function updateSpatialOverlay() {
+        state.spatialOverlayGroup.clearLayers();
+        const predicate = spatialPredicateSelect.value;
+        if (!predicate || spatialRefSelect.value !== 'clicked_point' || !state.spatialClickedPoint) {
+          return;
+        }
+        const [lng, lat] = state.spatialClickedPoint.geometry.coordinates;
+        L.circleMarker([lat, lng], {
+          radius: 7,
+          color: '#ffffff',
+          weight: 2.5,
+          fillColor: '#10b981',
+          fillOpacity: 1,
+        })
+          .bindTooltip(`Query Point (${lat.toFixed(5)}, ${lng.toFixed(5)})`, { direction: 'top', offset: [0, -6] })
+          .addTo(state.spatialOverlayGroup);
+
+        if (predicate === 'ST_DWithin') {
+          const distM = getSpatialDistanceMeters();
+          if (distM > 0) {
+            L.circle([lat, lng], {
+              radius: distM,
+              color: '#10b981',
+              weight: 2,
+              dashArray: '5, 5',
+              fillColor: '#10b981',
+              fillOpacity: 0.12,
+              interactive: false,
+            }).addTo(state.spatialOverlayGroup);
+          }
+        }
+      }
+
+      function syncSpatialFilterControls() {
+        const predicate = spatialPredicateSelect.value;
+        const active = Boolean(predicate);
+        const refMode = spatialRefSelect.value;
+        spatialRefSelect.classList.toggle('hidden', !active);
+        spatialDistanceWrap.classList.toggle('hidden', predicate !== 'ST_DWithin');
+        btnSpatialPickPoint.classList.toggle('hidden', !(active && refMode === 'clicked_point'));
+        btnClearSpatial.classList.toggle('hidden', !active);
+        if (!active) {
+          state.spatialPickMode = false;
+          document.getElementById('map').classList.remove('crosshair-cursor');
+          spatialQueryStats.textContent = '';
+        }
+        updateSpatialOverlay();
+      }
+
+      function resolveSpatialReference() {
+        const refMode = spatialRefSelect.value;
+        if (refMode === 'selected') {
+          return state.selected?.subLayer?.feature || null;
+        }
+        if (refMode === 'clicked_point') {
+          return state.spatialClickedPoint || null;
+        }
+        if (refMode.startsWith('layer:')) {
+          const refLayerId = refMode.slice(6);
+          const refLayer = state.layers.find((l) => l.id === refLayerId);
+          return refLayer ? refLayer.subLayers.map((sl) => sl.feature) : null;
+        }
+        return null;
+      }
 
       function syncTableLayerSelect() {
         tableLayerSelect.innerHTML = '';
@@ -2511,11 +2845,38 @@
         const inlineExpr = rawSearch ? parseInlineExpression(rawSearch) : null;
         const lowSearch = rawSearch.toLowerCase();
 
+        const spatialPredicate = spatialPredicateSelect.value;
         const hasFilter = Boolean(fVal || rawSearch);
         btnClearFilter.classList.toggle('hidden', !hasFilter);
 
+        let spatialAllowed = null;
+        if (spatialPredicate) {
+          const ref = resolveSpatialReference();
+          if (!ref || (Array.isArray(ref) && ref.length === 0)) {
+            const refMode = spatialRefSelect.value;
+            spatialQueryStats.textContent =
+              refMode === 'clicked_point'
+                ? 'Click "Pick Point" then tap the map'
+                : refMode === 'selected'
+                  ? 'Click any feature on the map as reference'
+                  : 'Reference layer has no features';
+            return [];
+          }
+          const distM = spatialPredicate === 'ST_DWithin' ? getSpatialDistanceMeters() : 0;
+          const spatialRes = SpatialEngine.queryLayer(layerObj.id, {
+            predicate: spatialPredicate,
+            reference: ref,
+            distanceMeters: distM,
+          });
+          spatialAllowed = spatialRes.indices;
+          spatialQueryStats.textContent = `${spatialRes.stats.matched} matched · ${spatialRes.stats.candidates} R-Tree candidates · ${spatialRes.stats.ms} ms`;
+        } else {
+          spatialQueryStats.textContent = '';
+        }
+
         const rows = [];
         for (let i = 0; i < layerObj.subLayers.length; i++) {
+          if (spatialAllowed && !spatialAllowed.has(i)) continue;
           const subLayer = layerObj.subLayers[i];
           const feature = subLayer.feature;
           const props = feature?.properties || {};
@@ -2680,6 +3041,51 @@
         state.activeLayerId = tableLayerSelect.value;
         state.tableSort = { key: null, dir: null };
         syncFilterPropertySelect();
+        syncSpatialRefSelect();
+        renderAttributeTable();
+      });
+
+      spatialPredicateSelect.addEventListener('change', () => {
+        syncSpatialFilterControls();
+        renderAttributeTable();
+      });
+
+      spatialRefSelect.addEventListener('change', () => {
+        syncSpatialFilterControls();
+        renderAttributeTable();
+      });
+
+      spatialDistanceInput.addEventListener('input', () => {
+        updateSpatialOverlay();
+        scheduleTableRender();
+      });
+
+      spatialUnitSelect.addEventListener('change', () => {
+        updateSpatialOverlay();
+        renderAttributeTable();
+      });
+
+      btnSpatialPickPoint.addEventListener('click', () => {
+        if (state.measuring) {
+          state.measuring = false;
+          updateMeasureUI();
+        }
+        state.spatialPickMode = !state.spatialPickMode;
+        document.getElementById('map').classList.toggle('crosshair-cursor', state.spatialPickMode);
+        btnSpatialPickPoint.classList.toggle('bg-emerald-500/30', state.spatialPickMode);
+        btnSpatialPickPoint.classList.toggle('border-emerald-400', state.spatialPickMode);
+        btnSpatialPickPoint.classList.toggle('text-emerald-200', state.spatialPickMode);
+        if (state.spatialPickMode) {
+          showToast('Click anywhere on the map to set the spatial query point.', 'info');
+        }
+      });
+
+      btnClearSpatial.addEventListener('click', () => {
+        spatialPredicateSelect.value = '';
+        state.spatialClickedPoint = null;
+        state.spatialPickMode = false;
+        btnSpatialPickPoint.classList.remove('bg-emerald-500/30', 'border-emerald-400', 'text-emerald-200');
+        syncSpatialFilterControls();
         renderAttributeTable();
       });
 
@@ -3260,6 +3666,24 @@
       }
 
       map.on('click', function (e) {
+        if (state.spatialPickMode) {
+          state.spatialPickMode = false;
+          document.getElementById('map').classList.remove('crosshair-cursor');
+          btnSpatialPickPoint.classList.remove('bg-emerald-500/30', 'border-emerald-400', 'text-emerald-200');
+          if (typeof turf !== 'undefined') {
+            state.spatialClickedPoint = turf.point([e.latlng.lng, e.latlng.lat]);
+          } else {
+            state.spatialClickedPoint = {
+              type: 'Feature',
+              properties: {},
+              geometry: { type: 'Point', coordinates: [e.latlng.lng, e.latlng.lat] },
+            };
+          }
+          updateSpatialOverlay();
+          renderAttributeTable();
+          showToast(`Spatial query point set (${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)})`, 'success');
+          return;
+        }
         if (!state.measuring) return;
         state.measurePoints.push(e.latlng);
         redrawMeasurement();
